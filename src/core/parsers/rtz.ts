@@ -157,7 +157,7 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
   const scheduleValues = new Map<number, { etaIso?: string; plannedSpeedKn?: number }>();
   const applySchedule = (entries: any[]) => {
     for (const entry of entries) {
-      const waypointId = toNum(entry['@_waypointId']);
+      const waypointId = toNum(entry['@_waypointId'] ?? entry['@_id']);
       const waypoint = waypoints.find((wp) => wp.id === waypointId);
       if (!waypoint) {
         warnings.push({
@@ -175,7 +175,7 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
       scheduleValues.set(waypoint.id, value);
 
       const unsupported = Object.keys(entry).filter((key) =>
-        key.startsWith('@_') && !['@_waypointId', '@_eta', '@_speed'].includes(key),
+        key.startsWith('@_') && !['@_waypointId', '@_id', '@_eta', '@_speed'].includes(key),
       );
       if (unsupported.length > 0) {
         warnings.push({
