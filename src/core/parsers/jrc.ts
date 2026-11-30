@@ -59,7 +59,7 @@ export function parseJrc(text: string, sourceFormat: FormatId = 'jrc-csv'): {
         message: `Waypoint ${idx + 1}: invalid or unparseable coordinates in JRC file.`,
       });
     }
-    const rawGeom = iGeom >= 0 ? cells[iGeom]?.toUpperCase() : undefined;
+    const rawGeom = iGeom >= 0 && cells[iGeom]?.trim() ? cells[iGeom].toUpperCase() : undefined;
     const geometry: LegGeometry =
       rawGeom === 'GC' || rawGeom?.includes('ORTHO') ? 'Orthodrome' : 'Loxodrome';
     const optNum = (i: number): number | undefined => {
