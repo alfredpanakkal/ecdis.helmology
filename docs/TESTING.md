@@ -60,8 +60,11 @@ returning zero warnings.
 ### Tabular
 - Furuno/JRC parsers: coordinates via `parseCoordinate`, `PARSER_UNVERIFIED`
   warning present, invalid coordinates produce errors.
-- Writers: exactly the expected dropped-field warnings per writer; GPX and KML
-  escape names (`WP&1`, `T<R`); Furuno writer flagged `unverified`.
+- Writers: dropped-field warnings include planned speed, all leg geometry,
+  waypoint revision and route author where applicable; generic CSV lists only
+  fields actually present and dropped; Furuno output does not invent geometry.
+- GPX and KML escape names (`WP&1`, `T<R`); Furuno writer remains flagged
+  `unverified`.
 
 ## Not covered by automated tests (manual)
 
