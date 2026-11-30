@@ -26,12 +26,13 @@ export function parseFuruno(text: string, sourceFormat: FormatId = 'furuno-csv')
     message: 'Furuno layout is unverified: confirm this parse against a real route file on your ECDIS.',
   });
 
-  const clean = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  const lines = clean.split('\n').filter((l) => l.trim().length > 0);
-  if (lines.length === 0) throw new Error('Furuno file is empty.');
+  const clean = text.replace(/^\\uFEFF/, '');
+  const firstLine = clean.split(/\\r?\\n/, 1)[0] ?? '';
+  const delim = firstLine.includes('\\t') ? '\\t' : ',';
+  const rows = parseDelimitedRows(clean, delim);
+  if (rows.length === 0) throw new Error('Furuno file is empty.');
 
-  const delim = lines[0].includes('\t') ? '\t' : ',';
-  const header = lines[0].split(delim).map((h) => h.trim().toLowerCase());
+  const header = rows[0].map((h) => h.trim().toLowerCase());
   const col = (...names: string[]): number =>
     header.findIndex((h) => names.some((n) => h === n || h.startsWith(n)));
 
