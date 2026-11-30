@@ -75,7 +75,8 @@ describe('parseRtz', () => {
       .replace('<manual>', '<Manual>')
       .replace('</manual>', '</Manual>')
       .replace('<scheduleElement ', '<SheduleElement ')
-      .replace('</scheduleElement>', '</SheduleElement>');
+      .replace('</scheduleElement>', '</SheduleElement>')
+      .replace('waypointId="2"', 'id="2"');
     const { route } = parseRtz(legacy);
     expect(route.waypoints[1].etaIso).toBe('2026-12-01T10:00:00Z');
     expect(route.waypoints[1].leg?.plannedSpeedKn).toBeCloseTo(8.5);
@@ -170,8 +171,8 @@ describe('writeRtz round trip', () => {
     const xml = new TextDecoder().decode(written.bytes);
     expect(xml).toContain('<Schedule id="1"');
     expect(xml).toContain('<Manual>');
-    expect(xml).toContain('<SheduleElement waypointId="1" eta="2026-12-01T09:00:00Z"');
-    expect(xml).toContain('<SheduleElement waypointId="2" eta="2026-12-01T10:00:00Z" speed="8.5"');
+    expect(xml).toContain('<SheduleElement id="1" eta="2026-12-01T09:00:00Z"');
+    expect(xml).toContain('<SheduleElement id="2" eta="2026-12-01T10:00:00Z" speed="8.5"');
     expect(written.warnings.some((x) => x.field === 'etaIso' || x.field === 'plannedSpeedKn')).toBe(false);
 
     const parsed = parseRtz(xml);
