@@ -58,11 +58,23 @@ export function parseRoute(
     }
     case 'furuno-csv':
     case 'furuno-txt': {
-      const r = parseFuruno(new TextDecoder().decode(bytes), format);
+      let text: string;
+      try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch {
+        throw new Error('Invalid Furuno file: content is not valid UTF-8.');
+      }
+      const r = parseFuruno(text, format);
       return { route: r.route, warnings: r.warnings, unverified: r.unverified };
     }
     case 'jrc-csv': {
-      const r = parseJrc(new TextDecoder().decode(bytes), format);
+      let text: string;
+      try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch {
+        throw new Error('Invalid JRC file: content is not valid UTF-8.');
+      }
+      const r = parseJrc(text, format);
       return { route: r.route, warnings: r.warnings, unverified: r.unverified };
     }
     default: {
