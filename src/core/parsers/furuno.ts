@@ -64,7 +64,7 @@ export function parseFuruno(text: string, sourceFormat: FormatId = 'furuno-csv')
         message: `Waypoint ${idx + 1}: invalid or unparseable coordinates in Furuno file.`,
       });
     }
-    const rawGeom = iGeom >= 0 ? cells[iGeom]?.toUpperCase() : undefined;
+    const rawGeom = iGeom >= 0 && cells[iGeom]?.trim() ? cells[iGeom].toUpperCase() : undefined;
     const geometry: LegGeometry =
       rawGeom === 'GC' || rawGeom?.includes('ORTHO') ? 'Orthodrome' : 'Loxodrome';
     const optNum = (i: number): number | undefined => {
