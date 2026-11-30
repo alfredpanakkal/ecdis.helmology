@@ -57,6 +57,8 @@ returning zero warnings.
 - Route-level v1.2 scheduleElement and legacy v1.0 SheduleElement structures
   are parsed and written with their version-specific names/identifier fields.
 - Out-of-range coordinates -> error warnings; values remain untouched.
+- RTZ 1.2 explicitly warns that full XSD validation is not performed; this
+  importer checks XML syntax and selected structural constraints only.
 - Round trips cover the modelled v1.0/v1.2 fields; full XSD and extension
   preservation are not claimed.
 - RTZP: one .rtz parses; no/multiple .rtz entries, unsafe paths, excessive
