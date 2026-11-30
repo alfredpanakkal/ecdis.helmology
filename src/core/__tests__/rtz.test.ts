@@ -82,6 +82,18 @@ describe('parseRtz', () => {
     expect(route.waypoints[1].leg?.plannedSpeedKn).toBeCloseTo(8.5);
   });
 
+  it('warns when schedule values conflict or unsupported schedule fields are dropped', () => {
+    const xml = sampleRtz.replace(
+      '</manual>',
+      '<scheduleElement waypointId="2" eta="2026-12-01T11:00:00Z" speed="9" etd="2026-12-01T08:00:00Z" /></manual>',
+    );
+    const { route, warnings } = parseRtz(xml);
+    expect(route.waypoints[1].etaIso).toBe('2026-12-01T10:00:00Z');
+    expect(route.waypoints[1].leg?.plannedSpeedKn).toBeCloseTo(8.5);
+    expect(warnings.some((w) => w.code === 'SCHEDULE_VALUE_CONFLICT')).toBe(true);
+    expect(warnings.some((w) => w.code === 'SCHEDULE_FIELDS_UNSUPPORTED')).toBe(true);
+  });
+
   it('rejects a namespace that does not match the declared schema version', () => {
     const wrongNamespace = sampleRtz.replace('http://www.cirm.org/RTZ/1/2', 'http://www.cirm.org/RTZ/1/0');
     expect(() => parseRtz(wrongNamespace)).toThrow(/requires namespace/);
