@@ -93,6 +93,25 @@ describe('parseRtz', () => {
     expect(() => parseRtz(sampleRtz.replace('id="2" ', 'id="1" '))).toThrow(/duplicate waypoint id/);
   });
 
+  it('warns when unsupported RTZ attributes or extensions would be discarded', () => {
+    const xml = sampleRtz
+      .replace('routeAuthor="Alfred"', 'routeAuthor="Alfred" vesselName="MV Test"')
+      .replace('speedMax="15"', 'speedMax="15" safetyDepth="10"')
+      .replace('</routeInfo>', '<extensions><extension manufacturer="Acme" name="extra" /></extensions></routeInfo>');
+    const { warnings } = parseRtz(xml);
+    expect(warnings.some((w) => w.code === 'FIELDS_UNSUPPORTED' && w.field === 'routeInfo')).toBe(true);
+    expect(warnings.some((w) => w.code === 'FIELDS_UNSUPPORTED' && w.field === 'leg')).toBe(true);
+    expect(warnings.some((w) => w.code === 'EXTENSIONS_UNSUPPORTED' && w.field === 'routeInfo')).toBe(true);
+  });
+
+  it('warns and infers rather than treating unknown geometry as explicit Loxodrome', () => {
+    const xml = sampleRtz.replace('geometryType="Orthodrome"', 'geometryType="Curved"');
+    const { route, warnings } = parseRtz(xml);
+    expect(route.waypoints[1].leg?.geometry).toBe('Loxodrome');
+    expect(route.waypoints[1].leg?.geometrySource).toBe('inferred');
+    expect(warnings.some((w) => w.code === 'GEOMETRY_UNSUPPORTED')).toBe(true);
+  });
+
   it('flags out-of-range coordinates as errors, never clamps', () => {
     const xml = sampleRtz.replace('lat="13.000000"', 'lat="91.000000"');
     const { route, warnings } = parseRtz(xml);
