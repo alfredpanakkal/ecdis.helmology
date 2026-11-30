@@ -26,7 +26,6 @@ export function writeGpx(route: Route): {
     if (wp.leg?.plannedSpeedKn !== undefined) dropped.push('planned speed');
     if (wp.etaIso !== undefined) dropped.push('ETA');
     if (wp.leg !== undefined) dropped.push('leg geometry');
-    if (wp.revision !== undefined) dropped.push('waypoint revision');
     if (dropped.length > 0) {
       warnings.push({
         code: 'FIELD_DROPPED',
