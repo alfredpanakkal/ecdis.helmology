@@ -72,7 +72,7 @@ export function writeRtz(route: Route, version: RtzVersion): {
     lines.push(`    <${scheduleTag} id="1" name="Manual">`);
     lines.push(`      <${manualTag}>`);
     for (const wp of scheduled) {
-      const attrs = [`waypointId="${wp.id}"`];
+      const attrs = [version === '1.0' ? `id="${wp.id}"` : `waypointId="${wp.id}"`];
       if (wp.etaIso !== undefined) attrs.push(`eta="${esc(wp.etaIso)}"`);
       if (wp.leg?.plannedSpeedKn !== undefined) attrs.push(`speed="${opt(wp.leg.plannedSpeedKn)}"`);
       lines.push(`        <${elementTag} ${attrs.join(' ')} />`);
