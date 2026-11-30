@@ -51,6 +51,47 @@ describe('parseRtz', () => {
     expect(warnings.some((w) => w.code === 'GEOMETRY_INFERRED' && w.waypointIndex === 1)).toBe(true);
   });
 
+  it('does not inherit geometryType from defaultWaypoint, but applies its other defaults', () => {
+    const xml = sampleRtz
+      .replace('<waypoints>', '<waypoints><defaultWaypoint radius="0.8"><leg geometryType="Orthodrome" portsideXTD="0.4" starboardXTD="0.5" speedMin="3" speedMax="10" /></defaultWaypoint>')
+      .replace('<leg geometryType="Orthodrome" portsideXTD="0.2" starboardXTD="0.2" speedMin="5" speedMax="15" />', '<leg />');
+    const { route, warnings } = parseRtz(xml);
+    expect(route.waypoints[1].leg?.geometry).toBe('Loxodrome');
+    expect(route.waypoints[1].leg?.geometrySource).toBe('inferred');
+    expect(route.waypoints[1].leg?.portsideXtdNm).toBe(0.4);
+    expect(route.waypoints[1].leg?.starboardXtdNm).toBe(0.5);
+    expect(route.waypoints[1].leg?.speedMinKn).toBe(3);
+    expect(route.waypoints[1].leg?.speedMaxKn).toBe(10);
+    expect(route.waypoints[1].turnRadiusNm).toBe(0.5);
+    expect(warnings.some((w) => w.code === 'GEOMETRY_INFERRED')).toBe(true);
+  });
+
+  it('parses the legacy v1.0 Schedule/Manual/SheduleElement names', () => {
+    const legacy = sampleRtz
+      .replace('version="1.2"', 'version="1.0"')
+      .replace('http://www.cirm.org/RTZ/1/2', 'http://www.cirm.org/RTZ/1/0')
+      .replace('<schedule ', '<Schedule ')
+      .replace('</schedule>', '</Schedule>')
+      .replace('<manual>', '<Manual>')
+      .replace('</manual>', '</Manual>')
+      .replace('<scheduleElement ', '<SheduleElement ')
+      .replace('</scheduleElement>', '</SheduleElement>');
+    const { route } = parseRtz(legacy);
+    expect(route.waypoints[1].etaIso).toBe('2026-12-01T10:00:00Z');
+    expect(route.waypoints[1].leg?.plannedSpeedKn).toBeCloseTo(8.5);
+  });
+
+  it('rejects a namespace that does not match the declared schema version', () => {
+    const wrongNamespace = sampleRtz.replace('http://www.cirm.org/RTZ/1/2', 'http://www.cirm.org/RTZ/1/0');
+    expect(() => parseRtz(wrongNamespace)).toThrow(/requires namespace/);
+  });
+
+  it('rejects missing, invalid or duplicate waypoint identity attributes', () => {
+    expect(() => parseRtz(sampleRtz.replace('id="1" ', ''))).toThrow(/non-negative integer id/);
+    expect(() => parseRtz(sampleRtz.replace('revision="0" ', ''))).toThrow(/non-negative integer revision/);
+    expect(() => parseRtz(sampleRtz.replace('id="2" ', 'id="1" '))).toThrow(/duplicate waypoint id/);
+  });
+
   it('flags out-of-range coordinates as errors, never clamps', () => {
     const xml = sampleRtz.replace('lat="13.000000"', 'lat="91.000000"');
     const { route, warnings } = parseRtz(xml);
@@ -123,12 +164,20 @@ describe('writeRtz round trip', () => {
     expect(parsed.route.waypoints[1].etaIso).toBe(secondWp.etaIso);
   });
 
-  it('warns when v1.0 drops schedule fields not emitted by this writer', () => {
+  it('writes and round trips v1.0 schedules using legacy element names', () => {
     const route: Route = { meta: { routeName: 'RT', sourceFormat: 'rtz' }, waypoints: [firstWp, secondWp] };
     const written = writeRtz(route, '1.0');
-    expect(written.warnings.some((x) => x.code === 'FIELD_DROPPED' && x.field === 'etaIso')).toBe(true);
-    expect(written.warnings.some((x) => x.code === 'FIELD_DROPPED' && x.field === 'plannedSpeedKn')).toBe(true);
-    expect(new TextDecoder().decode(written.bytes)).not.toContain('<schedules>');
+    const xml = new TextDecoder().decode(written.bytes);
+    expect(xml).toContain('<Schedule id="1"');
+    expect(xml).toContain('<Manual>');
+    expect(xml).toContain('<SheduleElement waypointId="1" eta="2026-12-01T09:00:00Z"');
+    expect(xml).toContain('<SheduleElement waypointId="2" eta="2026-12-01T10:00:00Z" speed="8.5"');
+    expect(written.warnings.some((x) => x.field === 'etaIso' || x.field === 'plannedSpeedKn')).toBe(false);
+
+    const parsed = parseRtz(xml);
+    expect(parsed.route.waypoints[0].etaIso).toBe(firstWp.etaIso);
+    expect(parsed.route.waypoints[1].etaIso).toBe(secondWp.etaIso);
+    expect(parsed.route.waypoints[1].leg?.plannedSpeedKn).toBe(secondWp.leg?.plannedSpeedKn);
   });
 
   it('warns when the model contains leg data on the first waypoint', () => {
