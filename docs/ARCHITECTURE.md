@@ -10,6 +10,7 @@ src/
     validator.ts   validateRoute(route) -> ConversionWarning[]
     rtzp.ts        RTZP ZIP container (fflate), zip-bomb guard
     parsers/       rtz.ts, furuno.ts, jrc.ts, index.ts (auto-detect)
+    delimited.ts   RFC 4180-style quoted CSV / TSV record parser
     writers/       rtz.ts, gpx.ts, kml.ts, csv.ts (generic + Furuno), index.ts
   worker/
     route.worker.ts  Entrypoint: cap -> parse -> validate -> write -> stats
