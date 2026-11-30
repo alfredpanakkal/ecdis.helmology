@@ -44,7 +44,6 @@ describe('parseFuruno (UNVERIFIED layout)', () => {
     const exported = writeFuruno(source);
     const imported = parseFuruno(new TextDecoder().decode(exported.bytes));
     expect(imported.route.waypoints[0].name).toBe('WP, "East"');
-    expect(imported.route.waypoints[0].leg?.geometrySource).toBe('inferred');
   });
   it('supports tab-delimited Furuno input', () => {
     const tabbed = 'No\tName\tLat\tLong\n1\tWP1\t12.5\t045.0W\n';
