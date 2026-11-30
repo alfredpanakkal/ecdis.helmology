@@ -12,7 +12,7 @@ const xmlParser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: '@_',
   parseAttributeValue: false,
-  isArray: (name) => ['waypoint', 'schedule', 'scheduleElement', 'sheduleElement'].includes(name),
+  isArray: (name) => ['waypoint', 'schedule', 'Schedule', 'scheduleElement', 'ScheduleElement', 'sheduleElement', 'SheduleElement'].includes(name),
 });
 
 function asArray<T>(value: T | T[] | undefined): T[] {
@@ -44,6 +44,13 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
     throw new Error(`Unsupported or missing RTZ version "${version || '(missing)'}". Supported versions: 1.0 and 1.2.`);
   }
 
+  const expectedNamespace = version === '1.2'
+    ? 'http://www.cirm.org/RTZ/1/2'
+    : 'http://www.cirm.org/RTZ/1/0';
+  if (root['@_xmlns'] !== expectedNamespace) {
+    throw new Error(`Invalid RTZ file: version ${version} requires namespace ${expectedNamespace}.`);
+  }
+
   const routeInfo = root.routeInfo ?? {};
   const routeName = routeInfo['@_routeName'];
   if (typeof routeName !== 'string' || routeName.length === 0) {
@@ -56,7 +63,22 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
   const defaultLeg = defaults.leg ?? {};
   const rawWps = asArray<any>(waypointsNode.waypoint);
 
+  const seenWaypointIds = new Set<number>();
   const waypoints: Waypoint[] = rawWps.map((wp, idx) => {
+    const id = toNum(wp['@_id']);
+    if (id === undefined || !Number.isInteger(id) || id < 0) {
+      throw new Error(`Invalid RTZ file: waypoint ${idx + 1} must have a non-negative integer id.`);
+    }
+    if (seenWaypointIds.has(id)) {
+      throw new Error(`Invalid RTZ file: duplicate waypoint id ${id}.`);
+    }
+    seenWaypointIds.add(id);
+
+    const revision = toNum(wp['@_revision']);
+    if (revision === undefined || !Number.isInteger(revision) || revision < 0) {
+      throw new Error(`Invalid RTZ file: waypoint ${idx + 1} must have a non-negative integer revision.`);
+    }
+
     const pos = wp.position ?? {};
     const lat = toNum(pos['@_lat']);
     const lon = toNum(pos['@_lon']);
@@ -71,7 +93,9 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
       });
     }
 
-    const rawGeom = legNodeGeom(wp.leg) ?? legNodeGeom(defaultLeg);
+    // RTZ defaultWaypoint values apply to leg attributes except geometryType.
+    // Geometry must be explicitly supplied for each incoming leg.
+    const rawGeom = legNodeGeom(wp.leg);
     let geometry: LegGeometry = 'Loxodrome';
     if (rawGeom !== undefined) {
       const up = rawGeom.toUpperCase();
@@ -98,8 +122,8 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
     }
 
     return {
-      id: toNum(wp['@_id']) ?? idx + 1,
-      revision: toNum(wp['@_revision']),
+      id,
+      revision,
       name: String(wp['@_name'] ?? `WP${idx + 1}`),
       lat: lat ?? Number.NaN,
       lon: lon ?? Number.NaN,
@@ -111,7 +135,8 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
   // RTZ schedules are route-level structures. The model supports one ETA and
   // planned speed per waypoint, so prefer manual values and fall back to
   // calculated values. Other schedule attributes are explicitly reported.
-  const schedules = asArray<any>(root.schedules?.schedule);
+  const schedulesNode = root.schedules ?? root.Schedules;
+  const schedules = asArray<any>(schedulesNode?.schedule ?? schedulesNode?.Schedule);
   if (schedules.length > 1) {
     warnings.push({
       code: 'SCHEDULES_PARTIALLY_SUPPORTED',
@@ -124,7 +149,9 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
     if (!node) return [];
     return [
       ...asArray(node.scheduleElement),
+      ...asArray(node.ScheduleElement),
       ...asArray(node.sheduleElement),
+      ...asArray(node.SheduleElement),
     ];
   };
   const scheduleValues = new Map<number, { etaIso?: string; plannedSpeedKn?: number }>();
@@ -163,8 +190,8 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
 
   for (const schedule of schedules) {
     // Manual values take precedence; calculated values fill gaps only.
-    applySchedule(scheduleElements(schedule.manual));
-    applySchedule(scheduleElements(schedule.calculated));
+    applySchedule(scheduleElements(schedule.manual ?? schedule.Manual));
+    applySchedule(scheduleElements(schedule.calculated ?? schedule.Calculated));
   }
 
   for (const waypoint of waypoints) {
