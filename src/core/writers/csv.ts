@@ -1,5 +1,5 @@
 // Generic CSV writer and Furuno-format CSV writer. Both warn on dropped fields.
-import type { ConversionWarning, Route } from '../model';
+import type { ConversionWarning, Route, Waypoint } from '../model';
 
 function csvField(s: string): string {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
