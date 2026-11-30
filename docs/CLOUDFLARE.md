@@ -5,13 +5,13 @@ separate from the local Vite preview command.
 
 ## Repository configuration
 
-- Wrangler is pinned to \`4.135.0\` in \`package.json\` and \`package-lock.json\`.
-- \`wrangler.jsonc\` contains an empty \`previews\` block. There are no preview
+- Wrangler is pinned to `4.135.0` in `package.json` and `package-lock.json`.
+- `wrangler.jsonc` contains an empty `previews` block. There are no preview
   bindings or secrets that need separate values.
-- CI runs \`npm ci\`, tests, typecheck, build and \`npx wrangler --version\`.
+- CI runs `npm ci`, tests, typecheck, build and `npx wrangler --version`.
 
 Worker Previews require Wrangler 4.135.0 or later. Older Wrangler 3.x emits a
-deprecation message for \`wrangler preview\` and does not create the new Worker
+deprecation message for `wrangler preview` and does not create the new Worker
 Preview workflow.
 
 ## Workers Builds dashboard settings
@@ -20,20 +20,24 @@ Use the following settings:
 
 | Setting | Value |
 | --- | --- |
-| Production branch | \`main\` |
-| Build command | \`npm run build\` |
-| Deploy command | \`npx wrangler deploy\` |
-| Preview command | \`npx wrangler preview\` |
+| Production branch | `main` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Preview command | `npx wrangler preview` |
 
-Do not put \`npx wrangler preview\` in the production Deploy command field.
+Do not put `npx wrangler preview` in the production Deploy command field.
 Cloudflare runs the Deploy command for production deployments and the Preview
 command for branch / pull-request Previews.
 
-Do not substitute \`npx wrangler dev\`: it starts a local development server and
+Do not substitute `npx wrangler dev`: it starts a local development server and
 is not the Workers Builds Preview deployment command.
 
-Do not use \`wrangler versions upload\` for branch previews. Version URLs use
+Do not use `wrangler versions upload` for branch previews. Version URLs use
 production resources; Worker Previews are the correct branch / PR workflow.
+
+Preview URLs are public by default. This app currently serves public static
+assets and has no private Preview content; configure Cloudflare Access before
+sharing a Preview if that changes.
 
 ## Safe verification sequence
 
@@ -44,7 +48,7 @@ production resources; Worker Previews are the correct branch / PR workflow.
    Preview URL.
 4. Open the Preview URL and verify the static app, worker assets and PWA
    service worker.
-5. Only deploy production from \`main\` using \`npx wrangler deploy\` after the
+5. Only deploy production from `main` using `npx wrangler deploy` after the
    Preview has been reviewed.
 
 No dashboard setting, custom domain, production route or production deployment
