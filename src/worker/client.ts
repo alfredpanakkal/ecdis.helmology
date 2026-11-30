@@ -1,5 +1,5 @@
 // Typed Promise client for the route worker, with timeout and termination.
-import type { ConvertOptions, ConvertResponse, FormatId } from '../core/model';
+import type { ConvertOptions, FormatId } from '../core/model';
 import type { WorkerRequest, WorkerResponseOk, WorkerResponseErr } from './route.worker';
 
 export class WorkerTimeoutError extends Error {
