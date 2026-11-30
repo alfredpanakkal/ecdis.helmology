@@ -50,12 +50,15 @@ returning zero warnings.
 ### RTZ / RTZP
 - XML syntax, strict UTF-8, 1 MB uncompressed size, supported version and
   mandatory route name are checked before import.
-- Waypoint identity/revision, incoming-leg attributes, and route-level v1.2
-  manual schedule ETA/speed fields are covered.
-- Missing incoming-leg `geometryType` -> inferred Loxodrome + warning.
+- Waypoint identity/revision, namespace/version matching, incoming-leg
+  attributes, and defaultWaypoint behavior are covered.
+- Default XTD/speed/radius values are applied, but default geometryType is not;
+  missing incoming-leg geometry is inferred with a warning.
+- Route-level v1.2 scheduleElement and legacy v1.0 SheduleElement structures
+  are parsed and written with their version-specific names/identifier fields.
 - Out-of-range coordinates -> error warnings; values remain untouched.
-- Round trip v1.2 preserves the modelled fields; v1.0 warns when schedule
-  fields are not exported.
+- Round trips cover the modelled v1.0/v1.2 fields; full XSD and extension
+  preservation are not claimed.
 - RTZP: one .rtz parses; no/multiple .rtz entries, unsafe paths, excessive
   entries, and extracted data above 1 MB are rejected.
 
