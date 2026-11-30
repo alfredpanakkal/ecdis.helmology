@@ -131,9 +131,13 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
     }
     seenWaypointIds.add(id);
 
-    const revision = toNum(wp['@_revision']);
-    if (revision === undefined || !Number.isInteger(revision) || revision < 0) {
-      throw new Error(`Invalid RTZ file: waypoint ${idx + 1} must have a non-negative integer revision.`);
+    const revisionRaw = wp['@_revision'];
+    const revision = toNum(revisionRaw);
+    if (revisionRaw !== undefined && (revision === undefined || !Number.isInteger(revision) || revision < 0)) {
+      throw new Error(`Invalid RTZ file: waypoint ${idx + 1} revision must be a non-negative integer.`);
+    }
+    if (version === '1.2' && revision === undefined) {
+      throw new Error(`Invalid RTZ 1.2 file: waypoint ${idx + 1} must have a non-negative integer revision.`);
     }
 
     const pos = wp.position ?? {};
