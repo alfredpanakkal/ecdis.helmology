@@ -13,25 +13,23 @@ export function writeCsv(route: Route): {
 } {
   const warnings: ConversionWarning[] = [];
   const enc = new TextEncoder();
+  const droppedFields = new Set<string>();
 
-  const droppedFields = ['XTD', 'turnRadius', 'speed limits', 'planned speed', 'ETA', 'leg geometry', 'waypoint revision', 'route author'];
-  let anyDropped = false;
+  if (route.meta.author !== undefined) droppedFields.add('route author');
   for (const wp of route.waypoints) {
-    if (
-      wp.turnRadiusNm !== undefined || wp.etaIso !== undefined ||
-      wp.leg?.portsideXtdNm !== undefined || wp.leg?.starboardXtdNm !== undefined ||
-      wp.leg?.speedMinKn !== undefined || wp.leg?.speedMaxKn !== undefined ||
-      wp.leg?.plannedSpeedKn !== undefined || wp.leg !== undefined ||
-      wp.revision !== undefined || route.meta.author !== undefined
-    ) {
-      anyDropped = true;
-    }
+    if (wp.turnRadiusNm !== undefined) droppedFields.add('turn radius');
+    if (wp.etaIso !== undefined) droppedFields.add('ETA');
+    if (wp.leg?.portsideXtdNm !== undefined || wp.leg?.starboardXtdNm !== undefined) droppedFields.add('XTD');
+    if (wp.leg?.speedMinKn !== undefined || wp.leg?.speedMaxKn !== undefined) droppedFields.add('speed limits');
+    if (wp.leg?.plannedSpeedKn !== undefined) droppedFields.add('planned speed');
+    if (wp.leg !== undefined) droppedFields.add('leg geometry');
+    if (wp.revision !== undefined) droppedFields.add('waypoint revision');
   }
-  if (anyDropped) {
+  if (droppedFields.size > 0) {
     warnings.push({
       code: 'FIELD_DROPPED',
       severity: 'warning',
-      message: `Generic CSV export drops: ${droppedFields.join(', ')}.`,
+      message: `Generic CSV export drops: ${[...droppedFields].join(', ')}.`,
     });
   }
 
@@ -43,8 +41,8 @@ export function writeCsv(route: Route): {
   }
 
   return {
-    bytes: enc.encode(lines.join('\n')),
-    filename: `${route.meta.routeName.replace(/[^\w.-]+/g, '_') || 'route'}.csv`,
+    bytes: enc.encode(lines.join('\\n')),
+    filename: `${route.meta.routeName.replace(/[^\\w.-]+/g, '_') || 'route'}.csv`,
     mimeType: 'text/csv',
     warnings,
   };
