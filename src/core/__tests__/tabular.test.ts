@@ -97,7 +97,7 @@ describe('writers warn on dropped fields and escape XML', () => {
       meta: { routeName: 'R', sourceFormat: 'rtz' },
       waypoints: [{ id: 1, name: 'WP1', lat: 1, lon: 2 }],
     };
-    const line = new TextDecoder().decode(writeFuruno(source).bytes).split('\\n')[1];
+    const line = new TextDecoder().decode(writeFuruno(source).bytes).split('\n')[1];
     expect(line.split(',')[9]).toBe('');
   });
 
