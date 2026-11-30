@@ -183,7 +183,7 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
         message: 'The first RTZ waypoint has no incoming leg; its leg element is not imported.',
       });
     }
-    if ((rawGeom === undefined || !geometryIsKnown) && idx > 0 && rawGeom === undefined) {
+    if (rawGeom === undefined && idx > 0) {
       warnings.push({
         code: 'GEOMETRY_INFERRED',
         severity: 'warning',
