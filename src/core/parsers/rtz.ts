@@ -149,7 +149,7 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
     const lat = toNum(pos['@_lat']);
     const lon = toNum(pos['@_lon']);
 
-    if (lat === undefined || lon === undefined || !isValidCoord(lat, false) || !isValidCoord(lon, true)) {
+    if (lat === undefined || lon === undefined || !isValidCoord(lat, false) || lon < -180 || lon >= 180) {
       warnings.push({
         code: 'INVALID_COORD',
         severity: 'error',
