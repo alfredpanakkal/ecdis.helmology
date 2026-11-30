@@ -10,6 +10,7 @@
 //   WP,Name,Latitude,Longitude,Geometry,XTD Port,XTD Stbd,Speed Min,Speed Max,Turn Radius
 import type { ConversionWarning, FormatId, LegGeometry, Route, Waypoint } from '../model';
 import { parseCoordinate, isValidCoord } from '../geodetic';
+import { parseDelimitedRows } from '../delimited';
 
 export function parseJrc(text: string, sourceFormat: FormatId = 'jrc-csv'): {
   route: Route;
@@ -45,8 +46,8 @@ export function parseJrc(text: string, sourceFormat: FormatId = 'jrc-csv'): {
     throw new Error('JRC file: cannot find Latitude / Longitude columns. Layout is unverified.');
   }
 
-  const waypoints: Waypoint[] = lines.slice(1).map((line, idx) => {
-    const cells = line.split(',').map((c) => c.trim());
+  const waypoints: Waypoint[] = rows.slice(1).map((row, idx) => {
+    const cells = row.map((c) => c.trim());
     const lat = parseCoordinate(cells[iLat] ?? '', false);
     const lon = parseCoordinate(cells[iLon] ?? '', true);
     if (lat === null || lon === null ||
