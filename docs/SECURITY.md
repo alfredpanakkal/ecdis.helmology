@@ -14,8 +14,8 @@ your browser" statement in the UI must be removed.
 ## Input hardening
 
 - File-size cap: 5 MB, checked in the worker before parsing.
-- RTZP zip-bomb guard: unzipped size capped at 10 MB; exactly one `.rtz`
-  required; paths containing `..` or leading `/` rejected.
+- RTZP guard: compressed archive input capped at 10 MB; extracted RTZ capped at
+  the IEC 1 MB uncompressed limit; exactly one `.rtz` required; unsafe paths rejected.
 - Timeout: the client terminates the worker after 30 s (protects against
   pathological inputs, not a security boundary).
 - All text parsed as UTF-8 with BOM stripping in the tabular parsers.
@@ -50,7 +50,7 @@ map tile host changes, update both `img-src`, `connect-src` and the UI source.
 | Threat | Mitigation |
 |---|---|
 | Route file exfiltration | All work in-worker; CSP blocks third-party endpoints |
-| Malicious XML | Parsing with fast-xml-parser; no entity expansion by default; errors are user-safe strings |
+| Malformed XML | XML syntax validation before parsing; errors are user-safe strings |
 | Zip bomb | Unzipped-size cap in rtzp.ts |
 | Path traversal in archives | Explicit `..` / leading-slash rejection |
 | Hanging worker | Client timeout with termination |
