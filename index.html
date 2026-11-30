@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FAFAF7" />
+    <title>ECDIS Route Converter — helmology.com</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="skip-link" href="#main">Skip to content</a>
+      <h1>ECDIS Route Converter</h1>
+    </header>
+    <main id="main">
+      <section class="panel">
+        <p class="notice"><strong>Verify on ECDIS before use.</strong> This tool does not certify route safety.</p>
+        <p class="notice">Your file stays in your browser. No route file is uploaded to any server.</p>
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose or drop a route file">
+          <p>Drop a route file here, or click to choose.</p>
+          <p class="muted">.rtz, .rtzp, .csv, .txt — max 5 MB</p>
+        </div>
+        <input id="file-input" type="file" accept=".rtz,.rtzp,.csv,.txt" hidden />
+        <div class="controls">
+          <label>Source format
+            <select id="source-format">
+              <option value="">Auto-detect</option>
+              <option value="rtz">RTZ</option>
+              <option value="rtzp">RTZP</option>
+              <option value="furuno-csv">Furuno CSV (unverified)</option>
+              <option value="furuno-txt">Furuno TXT (unverified)</option>
+              <option value="jrc-csv">JRC CSV (unverified)</option>
+            </select>
+          </label>
+          <label>Target format
+            <select id="target-format">
+              <option value="rtz">RTZ</option>
+              <option value="gpx">GPX 1.1</option>
+              <option value="kml">KML</option>
+              <option value="csv">CSV</option>
+              <option value="furuno-csv">Furuno CSV (unverified)</option>
+            </select>
+          </label>
+          <label>RTZ version
+            <select id="rtz-version">
+              <option value="1.0">1.0</option>
+              <option value="1.2">1.2</option>
+            </select>
+          </label>
+          <label>GC densify step (NM, optional)
+            <input id="densify-step" type="number" min="0" step="1" inputmode="numeric" placeholder="off" />
+          </label>
+          <button id="convert" type="button">Convert</button>
+        </div>
+        <div id="results" class="results" hidden>
+          <h2>Warnings</h2>
+          <ul id="warnings"></ul>
+          <h2>Waypoints</h2>
+          <div class="table-wrap">
+            <table id="wp-table">
+              <thead><tr><th>#</th><th>Name</th><th>Latitude</th><th>Longitude</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="stats" class="muted"></p>
+          <div id="map" class="map" aria-label="Route map"></div>
+          <button id="download" type="button">Download</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>
