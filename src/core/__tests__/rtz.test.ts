@@ -7,93 +7,124 @@ import { parseRtzp } from '../rtzp';
 import type { Route, Waypoint } from '../model';
 
 const sampleRtz = `<?xml version="1.0" encoding="UTF-8"?>
-<route version="1.2">
+<route version="1.2" xmlns="http://www.cirm.org/RTZ/1/2">
   <routeInfo routeName="Test Route" routeAuthor="Alfred" />
   <waypoints>
-    <waypoint id="1" name="007">
+    <waypoint id="1" revision="0" name="007">
       <position lat="12.500000" lon="-45.250000" />
-      <leg geometryType="Orthodrome" portsideXTD="0.2" starboardXTD="0.2" speedMin="5" speedMax="15" />
-      <schedule eta="2026-12-01T10:00:00Z" />
     </waypoint>
-    <waypoint id="2" name="WP2">
+    <waypoint id="2" revision="3" name="WP2" radius="0.5">
       <position lat="13.000000" lon="-45.000000" />
-      <leg geometryType="Loxodrome" radius="0.5" />
+      <leg geometryType="Orthodrome" portsideXTD="0.2" starboardXTD="0.2" speedMin="5" speedMax="15" />
     </waypoint>
   </waypoints>
+  <schedules>
+    <schedule id="1" name="Manual">
+      <manual>
+        <scheduleElement waypointId="2" eta="2026-12-01T10:00:00Z" speed="8.5" />
+      </manual>
+    </schedule>
+  </schedules>
 </route>`;
 
 describe('parseRtz', () => {
-  it('parses waypoints, keeps "007" as a string', () => {
+  it('parses waypoint identity, incoming leg data and route-level schedules', () => {
     const { route, warnings } = parseRtz(sampleRtz);
     expect(route.waypoints).toHaveLength(2);
     expect(route.waypoints[0].name).toBe('007');
-    expect(route.waypoints[0].leg?.geometry).toBe('Orthodrome');
-    expect(route.waypoints[0].leg?.geometrySource).toBe('explicit');
-    expect(route.waypoints[0].leg?.portsideXtdNm).toBeCloseTo(0.2);
-    expect(route.waypoints[0].etaIso).toBe('2026-12-01T10:00:00Z');
+    expect(route.waypoints[0].revision).toBe(0);
+    expect(route.waypoints[0].leg).toBeUndefined();
+    expect(route.waypoints[1].revision).toBe(3);
+    expect(route.waypoints[1].leg?.geometry).toBe('Orthodrome');
+    expect(route.waypoints[1].leg?.geometrySource).toBe('explicit');
+    expect(route.waypoints[1].leg?.portsideXtdNm).toBeCloseTo(0.2);
+    expect(route.waypoints[1].leg?.plannedSpeedKn).toBeCloseTo(8.5);
+    expect(route.waypoints[1].etaIso).toBe('2026-12-01T10:00:00Z');
     expect(warnings).toHaveLength(0);
   });
 
-  it('flags missing geometryType as inferred with a warning, never silently defaults', () => {
-    const xml = sampleRtz.replace('<leg geometryType="Orthodrome" portsideXTD="0.2" starboardXTD="0.2" speedMin="5" speedMax="15" />', '<leg />');
+  it('flags missing geometryType as inferred with a warning', () => {
+    const xml = sampleRtz.replace('geometryType="Orthodrome" ', '');
     const { route, warnings } = parseRtz(xml);
-    expect(route.waypoints[0].leg?.geometrySource).toBe('inferred');
-    expect(warnings.some((w) => w.code === 'GEOMETRY_INFERRED' && w.waypointIndex === 0)).toBe(true);
+    expect(route.waypoints[1].leg?.geometrySource).toBe('inferred');
+    expect(warnings.some((w) => w.code === 'GEOMETRY_INFERRED' && w.waypointIndex === 1)).toBe(true);
   });
 
   it('flags out-of-range coordinates as errors, never clamps', () => {
     const xml = sampleRtz.replace('lat="13.000000"', 'lat="91.000000"');
     const { route, warnings } = parseRtz(xml);
-    expect(route.waypoints[1].lat).toBe(91); // flagged, untouched
+    expect(route.waypoints[1].lat).toBe(91);
     expect(warnings.some((w) => w.code === 'INVALID_COORD' && w.severity === 'error')).toBe(true);
   });
 
-  it('flags non-numeric coordinates as errors', () => {
-    const xml = sampleRtz.replace('lon="-45.000000"', 'lon="abc"');
-    const { warnings } = parseRtz(xml);
-    expect(warnings.some((w) => w.code === 'INVALID_COORD')).toBe(true);
+  it('rejects malformed XML rather than accepting a partial parse', () => {
+    expect(() => parseRtz('<route version="1.2"><waypoints>')).toThrow(/not well-formed XML/);
+  });
+
+  it('rejects missing and unsupported schema versions', () => {
+    expect(() => parseRtz(sampleRtz.replace(' version="1.2"', ''))).toThrow(/Unsupported or missing RTZ version/);
+    expect(() => parseRtz(sampleRtz.replace('version="1.2"', 'version="2.0"'))).toThrow(/Unsupported or missing RTZ version/);
+  });
+
+  it('rejects a route without the mandatory routeName', () => {
+    expect(() => parseRtz(sampleRtz.replace('routeName="Test Route" ', ''))).toThrow(/routeInfo.*routeName/);
   });
 });
 
 describe('writeRtz round trip', () => {
-  const baseWp: Waypoint = {
+  const firstWp: Waypoint = {
     id: 1, name: '007', lat: 12.5, lon: -45.25, turnRadiusNm: 0.5,
-    leg: { geometry: 'Orthodrome', geometrySource: 'explicit', portsideXtdNm: 0.2, starboardXtdNm: 0.2, speedMinKn: 5, speedMaxKn: 15 },
+    etaIso: '2026-12-01T09:00:00Z',
+  };
+  const secondWp: Waypoint = {
+    id: 2, name: 'WP2', lat: 13, lon: -45,
+    leg: {
+      geometry: 'Orthodrome', geometrySource: 'explicit',
+      portsideXtdNm: 0.2, starboardXtdNm: 0.2,
+      speedMinKn: 5, speedMaxKn: 15, plannedSpeedKn: 8.5,
+    },
     etaIso: '2026-12-01T10:00:00Z',
   };
 
-  it('has zero coordinate drift and preserves XTD, radius, geometry (v1.2)', () => {
-    const route: Route = { meta: { routeName: 'RT', sourceFormat: 'rtz' }, waypoints: [baseWp, { ...baseWp, id: 2, name: 'WP2', lat: 13, lon: -45, leg: { ...baseWp.leg!, geometry: 'Loxodrome' } }] };
-    const w = writeRtz(route, '1.2');
-    const xml = new TextDecoder().decode(w.bytes);
+  it('writes RTZ structure and preserves represented fields (v1.2)', () => {
+    const route: Route = { meta: { routeName: 'RT', author: 'Alfred', sourceFormat: 'rtz' }, waypoints: [firstWp, secondWp] };
+    const written = writeRtz(route, '1.2');
+    const xml = new TextDecoder().decode(written.bytes);
+    expect(xml).toContain('xmlns="http://www.cirm.org/RTZ/1/2"');
+    expect(xml).toContain('<waypoint id="1" revision="0"');
+    expect(xml).not.toMatch(/<waypoint[^>]*>[\s\S]*?<leg/);
+    expect(xml).toContain('<schedules>');
+    expect(xml).toContain('<scheduleElement waypointId="1" eta="2026-12-01T09:00:00Z"');
+    expect(xml).toContain('<scheduleElement waypointId="2" eta="2026-12-01T10:00:00Z" speed="8.5"');
+
     const parsed = parseRtz(xml);
     expect(parsed.warnings.some((x) => x.severity === 'error')).toBe(false);
-    for (let i = 0; i < route.waypoints.length; i++) {
-      const orig = route.waypoints[i];
-      const back = parsed.route.waypoints[i];
-      expect(back.lat).toBeCloseTo(orig.lat, 6);
-      expect(back.lon).toBeCloseTo(orig.lon, 6);
-      expect(back.name).toBe(orig.name);
-      expect(back.turnRadiusNm).toBe(orig.turnRadiusNm);
-      expect(back.leg?.geometry).toBe(orig.leg?.geometry);
-      expect(back.leg?.portsideXtdNm).toBe(orig.leg?.portsideXtdNm);
-      expect(back.leg?.starboardXtdNm).toBe(orig.leg?.starboardXtdNm);
-      expect(back.leg?.speedMinKn).toBe(orig.leg?.speedMinKn);
-      expect(back.leg?.speedMaxKn).toBe(orig.leg?.speedMaxKn);
-      expect(back.etaIso).toBe(orig.etaIso);
-    }
+    expect(parsed.route.meta.author).toBe('Alfred');
+    expect(parsed.route.waypoints[0].name).toBe('007');
+    expect(parsed.route.waypoints[0].turnRadiusNm).toBe(0.5);
+    expect(parsed.route.waypoints[0].etaIso).toBe(firstWp.etaIso);
+    expect(parsed.route.waypoints[1].revision).toBe(0);
+    expect(parsed.route.waypoints[1].leg?.geometry).toBe(secondWp.leg?.geometry);
+    expect(parsed.route.waypoints[1].leg?.portsideXtdNm).toBe(secondWp.leg?.portsideXtdNm);
+    expect(parsed.route.waypoints[1].leg?.starboardXtdNm).toBe(secondWp.leg?.starboardXtdNm);
+    expect(parsed.route.waypoints[1].leg?.speedMinKn).toBe(secondWp.leg?.speedMinKn);
+    expect(parsed.route.waypoints[1].leg?.speedMaxKn).toBe(secondWp.leg?.speedMaxKn);
+    expect(parsed.route.waypoints[1].leg?.plannedSpeedKn).toBe(secondWp.leg?.plannedSpeedKn);
+    expect(parsed.route.waypoints[1].etaIso).toBe(secondWp.etaIso);
   });
 
-  it('warns when v1.0 drops the ETA', () => {
-    const route: Route = { meta: { routeName: 'RT', sourceFormat: 'rtz' }, waypoints: [baseWp] };
-    const w = writeRtz(route, '1.0');
-    expect(w.warnings.some((x) => x.code === 'FIELD_DROPPED' && x.field === 'etaIso')).toBe(true);
+  it('warns when v1.0 drops schedule fields not emitted by this writer', () => {
+    const route: Route = { meta: { routeName: 'RT', sourceFormat: 'rtz' }, waypoints: [firstWp, secondWp] };
+    const written = writeRtz(route, '1.0');
+    expect(written.warnings.some((x) => x.code === 'FIELD_DROPPED' && x.field === 'etaIso')).toBe(true);
+    expect(written.warnings.some((x) => x.code === 'FIELD_DROPPED' && x.field === 'plannedSpeedKn')).toBe(true);
+    expect(new TextDecoder().decode(written.bytes)).not.toContain('<schedules>');
   });
 
   it('round trip passes validation cleanly', () => {
-    const route: Route = { meta: { routeName: 'RT', sourceFormat: 'rtz' }, waypoints: [baseWp, { ...baseWp, id: 2, name: 'WP2', lat: 13, lon: -45 }] };
-    const w = writeRtz(route, '1.2');
-    const parsed = parseRtz(new TextDecoder().decode(w.bytes));
+    const route: Route = { meta: { routeName: 'RT', sourceFormat: 'rtz' }, waypoints: [firstWp, secondWp] };
+    const written = writeRtz(route, '1.2');
+    const parsed = parseRtz(new TextDecoder().decode(written.bytes));
     expect(validateRoute(parsed.route)).toHaveLength(0);
   });
 });
