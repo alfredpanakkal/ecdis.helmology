@@ -119,6 +119,20 @@ describe('parseRtzp', () => {
     expect(() => parseRtzp(zip)).toThrow(/exactly one/);
   });
 
+  it('rejects an RTZ entry whose streamed output exceeds the limit', () => {
+    const oversized = new TextEncoder().encode('x'.repeat(10 * 1024 * 1024 + 1));
+    const zip = zipSync({ 'route.rtz': oversized });
+    expect(() => parseRtzp(zip)).toThrow(/unzipped size limit/);
+  });
+
+  it('rejects archives with excessive entry counts', () => {
+    const entries = Object.fromEntries(
+      Array.from({ length: 101 }, (_, i) => [`file-${i}.txt`, new Uint8Array([1])]),
+    );
+    const zip = zipSync(entries);
+    expect(() => parseRtzp(zip)).toThrow(/too many entries/);
+  });
+
   it('rejects unsafe paths', () => {
     const zip = zipSync({ '../evil.rtz': new TextEncoder().encode(sampleRtz) });
     expect(() => parseRtzp(zip)).toThrow(/unsafe path/);

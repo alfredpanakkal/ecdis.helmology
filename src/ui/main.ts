@@ -2,8 +2,10 @@
 // the worker; nothing here parses route files.
 import './styles.css';
 import maplibregl, { type LngLatLike } from 'maplibre-gl';
+import type { FeatureCollection, LineString } from 'geojson';
 import { convertRoute } from '../worker/client';
 import { formatDmm } from '../core/geodetic';
+import { splitValidWaypointSegments } from '../core/route-segments';
 import type { ConversionWarning, FormatId, Route } from '../core/model';
 
 const $ = <T extends HTMLElement>(id: string): T => {
@@ -46,8 +48,8 @@ themeToggle.addEventListener('click', () => {
 
 const dropzone = $('dropzone');
 const fileInput = $('file-input') as HTMLInputElement;
-const convertBtn = $('convert');
-const downloadBtn = $('download');
+const convertBtn = $('convert') as HTMLButtonElement;
+const downloadBtn = $('download') as HTMLButtonElement;
 const results = $('results');
 const warningsUl = $('warnings');
 const tableBody = document.querySelector('#wp-table tbody') as HTMLTableSectionElement;
@@ -100,8 +102,9 @@ function renderWarnings(warnings: ConversionWarning[]) {
 
 let map: maplibregl.Map | null = null;
 function renderMap(route: Route) {
-  const wps = route.waypoints.filter((w) => Number.isFinite(w.lat) && Number.isFinite(w.lon));
-  if (wps.length === 0) return;
+  const segments = splitValidWaypointSegments(route.waypoints);
+  const coords = segments.flat();
+  if (coords.length === 0) return;
   if (!map) {
     map = new maplibregl.Map({
       container: mapDiv,
@@ -118,14 +121,18 @@ function renderMap(route: Route) {
         },
         layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
       },
-      center: [wps[0].lon, wps[0].lat] as LngLatLike,
+      center: coords[0] as LngLatLike,
       zoom: 5,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   }
-  const coords = wps.map((w) => [w.lon, w.lat] as [number, number]);
   const src = map.getSource('route') as maplibregl.GeoJSONSource | undefined;
-  const geojson = { type: 'FeatureCollection' as const, features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString' as const, coordinates: coords } }] };
+  const geojson: FeatureCollection<LineString> = {
+    type: 'FeatureCollection',
+    features: segments
+      .filter((segment) => segment.length >= 2)
+      .map((coordinates) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates } })),
+  };
   if (src) {
     src.setData(geojson);
   } else {
@@ -133,7 +140,9 @@ function renderMap(route: Route) {
       map!.addSource('route', { type: 'geojson', data: geojson });
       // Route line uses the single accent token, never a raw hex elsewhere.
       map!.addLayer({ id: 'route-line', type: 'line', source: 'route', paint: { 'line-color': '#2F6B4F', 'line-width': 2 } });
-      map!.fitBounds(coords, { padding: 40 });
+      const bounds = new maplibregl.LngLatBounds();
+      for (const coord of coords) bounds.extend(coord);
+      map!.fitBounds(bounds, { padding: 40 });
     });
   }
 }

@@ -35,8 +35,10 @@ export function writeKml(route: Route): {
     }
   }
 
-  const coords = route.waypoints
-    .filter((wp) => Number.isFinite(wp.lon) && Number.isFinite(wp.lat))
+  const validWaypoints = route.waypoints.filter(
+    (wp) => Number.isFinite(wp.lon) && Number.isFinite(wp.lat),
+  );
+  const coords = validWaypoints
     .map((wp) => `${wp.lon.toFixed(6)},${wp.lat.toFixed(6)},0`)
     .join(' ');
 
@@ -45,6 +47,9 @@ export function writeKml(route: Route): {
   lines.push('<kml xmlns="http://www.opengis.net/kml/2.2"><Document>');
   lines.push(`  <name>${esc(route.meta.routeName)}</name>`);
   lines.push(`  <Placemark><name>${esc(route.meta.routeName)}</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>`);
+  for (const wp of validWaypoints) {
+    lines.push(`  <Placemark><name>${esc(wp.name)}</name><Point><coordinates>${wp.lon.toFixed(6)},${wp.lat.toFixed(6)},0</coordinates></Point></Placemark>`);
+  }
   lines.push('</Document></kml>');
 
   return {
