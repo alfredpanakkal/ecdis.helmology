@@ -48,14 +48,15 @@ untouched in the model), NaN coordinates, negative turn radius / XTDs,
 returning zero warnings.
 
 ### RTZ / RTZP
-- Parse: waypoint named `007` stays a string, explicit geometry, schedule
-  ETA/planned speed read.
-- Missing `geometryType` -> `geometrySource: 'inferred'` + warning.
-- Out-of-range and non-numeric coordinates -> error warnings, value untouched.
-- Round trip v1.2: zero coordinate drift, name/XTD/radius/geometry/speeds/ETA
-  preserved; v1.0 warns that ETA is dropped; round trip passes validation.
-- RTZP: one .rtz parses; no .rtz, two .rtz files, and `../evil.rtz` paths
-  rejected with clear errors.
+- XML syntax, supported version and mandatory route name are checked before import.
+- Waypoint identity/revision, incoming-leg attributes, and route-level v1.2
+  manual schedule ETA/speed fields are covered.
+- Missing incoming-leg `geometryType` -> inferred Loxodrome + warning.
+- Out-of-range coordinates -> error warnings; values remain untouched.
+- Round trip v1.2 preserves the modelled fields; v1.0 warns when schedule
+  fields are not exported.
+- RTZP: one .rtz parses; no/multiple .rtz entries, unsafe paths, excessive
+  entries, and extracted data above 1 MB are rejected.
 
 ### Tabular
 - Furuno/JRC parsers: coordinates via `parseCoordinate`, `PARSER_UNVERIFIED`
