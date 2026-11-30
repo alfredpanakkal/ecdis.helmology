@@ -69,7 +69,7 @@ export function writeFuruno(route: Route): {
   ];
   for (const wp of route.waypoints) {
     const lat = Number.isFinite(wp.lat) ? `${Math.abs(wp.lat).toFixed(5)}${wp.lat >= 0 ? 'N' : 'S'}` : '';
-    const lon = Number.isFinite(wp.lon) ? `${Math.abs(wp.lon).toFixed(5)}${wp.lon >= 0 ? 'E' : 'W'}` : '';
+    const lon = Number.isFinite(wp.lon) ? `${Math.abs(wp.lon).toFixed(5).padStart(8, '0')}${wp.lon >= 0 ? 'E' : 'W'}` : '';
     lines.push([
       String(wp.id),
       csvField(wp.name),
