@@ -131,6 +131,15 @@ describe('writeRtz round trip', () => {
     expect(new TextDecoder().decode(written.bytes)).not.toContain('<schedules>');
   });
 
+  it('warns when the model contains leg data on the first waypoint', () => {
+    const route: Route = {
+      meta: { routeName: 'RT', sourceFormat: 'rtz' },
+      waypoints: [{ ...firstWp, leg: { geometry: 'Loxodrome', geometrySource: 'explicit' } }, secondWp],
+    };
+    const written = writeRtz(route, '1.2');
+    expect(written.warnings.some((x) => x.code === 'FIELD_DROPPED' && x.field === 'leg' && x.waypointIndex === 0)).toBe(true);
+  });
+
   it('round trip passes validation cleanly', () => {
     const route: Route = { meta: { routeName: 'RT', sourceFormat: 'rtz' }, waypoints: [firstWp, secondWp] };
     const written = writeRtz(route, '1.2');
