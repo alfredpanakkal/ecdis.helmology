@@ -20,6 +20,40 @@ function asArray<T>(value: T | T[] | undefined): T[] {
   return Array.isArray(value) ? value : [value];
 }
 
+function warnUnsupportedAttributes(
+  node: any,
+  supported: readonly string[],
+  warnings: ConversionWarning[],
+  field: string,
+  waypointIndex?: number,
+): void {
+  if (!node || typeof node !== 'object') return;
+  const unsupported = Object.keys(node).filter((key) =>
+    key.startsWith('@_') && !supported.includes(key),
+  );
+  if (unsupported.length > 0) {
+    warnings.push({
+      code: 'FIELDS_UNSUPPORTED',
+      severity: 'warning',
+      field,
+      waypointIndex,
+      message: `RTZ ${field} attributes were not retained: ${unsupported.map((key) => key.slice(2)).join(', ')}.`,
+    });
+  }
+}
+
+function warnUnretainedExtensions(node: any, warnings: ConversionWarning[], field: string, waypointIndex?: number): void {
+  if (node?.extensions !== undefined) {
+    warnings.push({
+      code: 'EXTENSIONS_UNSUPPORTED',
+      severity: 'warning',
+      field,
+      waypointIndex,
+      message: `RTZ ${field} extensions are not retained by this application.`,
+    });
+  }
+}
+
 export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
   route: Route;
   warnings: ConversionWarning[];
@@ -52,6 +86,9 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
   }
 
   const routeInfo = root.routeInfo ?? {};
+  warnUnsupportedAttributes(routeInfo, ['@_routeName', '@_routeAuthor'], warnings, 'routeInfo');
+  warnUnretainedExtensions(routeInfo, warnings, 'routeInfo');
+  warnUnretainedExtensions(root, warnings, 'route');
   const routeName = routeInfo['@_routeName'];
   if (typeof routeName !== 'string' || routeName.length === 0) {
     throw new Error('Invalid RTZ file: <routeInfo> must contain routeName.');
@@ -61,6 +98,19 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
   if (!waypointsNode) throw new Error('Invalid RTZ file: missing <waypoints>.');
   const defaults = waypointsNode.defaultWaypoint ?? {};
   const defaultLeg = defaults.leg ?? {};
+  warnUnsupportedAttributes(defaults, ['@_radius'], warnings, 'defaultWaypoint');
+  warnUnsupportedAttributes(defaultLeg, ['@_geometryType', '@_portsideXTD', '@_starboardXTD', '@_speedMin', '@_speedMax'], warnings, 'defaultWaypoint.leg');
+  warnUnretainedExtensions(defaults, warnings, 'defaultWaypoint');
+  warnUnretainedExtensions(defaultLeg, warnings, 'defaultWaypoint.leg');
+  warnUnretainedExtensions(waypointsNode, warnings, 'waypoints');
+  if (defaultLeg['@_geometryType'] !== undefined) {
+    warnings.push({
+      code: 'DEFAULT_GEOMETRY_IGNORED',
+      severity: 'warning',
+      field: 'geometryType',
+      message: 'RTZ defaultWaypoint geometryType is not applied to legs; each incoming leg must specify its geometry.',
+    });
+  }
   const rawWps = asArray<any>(waypointsNode.waypoint);
 
   const seenWaypointIds = new Set<number>();
@@ -80,6 +130,11 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
     }
 
     const pos = wp.position ?? {};
+    warnUnsupportedAttributes(wp, ['@_id', '@_revision', '@_name', '@_radius'], warnings, 'waypoint', idx);
+    warnUnsupportedAttributes(pos, ['@_lat', '@_lon'], warnings, 'position', idx);
+    warnUnsupportedAttributes(wp.leg, ['@_geometryType', '@_portsideXTD', '@_starboardXTD', '@_speedMin', '@_speedMax'], warnings, 'leg', idx);
+    warnUnretainedExtensions(wp, warnings, 'waypoint', idx);
+    warnUnretainedExtensions(wp.leg, warnings, 'leg', idx);
     const lat = toNum(pos['@_lat']);
     const lon = toNum(pos['@_lon']);
 
@@ -96,22 +151,39 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
     // RTZ defaultWaypoint values apply to leg attributes except geometryType.
     // Geometry must be explicitly supplied for each incoming leg.
     const rawGeom = legNodeGeom(wp.leg);
-    let geometry: LegGeometry = 'Loxodrome';
-    if (rawGeom !== undefined) {
-      const up = rawGeom.toUpperCase();
-      geometry = up.includes('ORTHO') || up === 'GC' ? 'Orthodrome' : 'Loxodrome';
+    const normalizedGeom = rawGeom?.trim().toLowerCase();
+    const geometryIsKnown = normalizedGeom === 'orthodrome' || normalizedGeom === 'loxodrome';
+    const geometry: LegGeometry = normalizedGeom === 'orthodrome' ? 'Orthodrome' : 'Loxodrome';
+    const geometrySource = geometryIsKnown ? 'explicit' : 'inferred';
+    if (rawGeom !== undefined && !geometryIsKnown && idx > 0) {
+      warnings.push({
+        code: 'GEOMETRY_UNSUPPORTED',
+        severity: 'warning',
+        waypointIndex: idx,
+        field: 'geometryType',
+        message: `Waypoint ${idx + 1}: unsupported geometryType "${rawGeom}". Loxodrome recorded as inferred; verify on ECDIS.`,
+      });
     }
 
     const legNode = wp.leg ?? {};
     const leg: Waypoint['leg'] = {
       geometry,
-      geometrySource: rawGeom !== undefined ? 'explicit' : 'inferred',
+      geometrySource,
       portsideXtdNm: toNum(legNode['@_portsideXTD'] ?? defaultLeg['@_portsideXTD']),
       starboardXtdNm: toNum(legNode['@_starboardXTD'] ?? defaultLeg['@_starboardXTD']),
       speedMinKn: toNum(legNode['@_speedMin'] ?? defaultLeg['@_speedMin']),
       speedMaxKn: toNum(legNode['@_speedMax'] ?? defaultLeg['@_speedMax']),
     };
-    if (rawGeom === undefined && idx > 0) {
+    if (idx === 0 && wp.leg !== undefined) {
+      warnings.push({
+        code: 'FIRST_WAYPOINT_LEG_IGNORED',
+        severity: 'warning',
+        waypointIndex: idx,
+        field: 'leg',
+        message: 'The first RTZ waypoint has no incoming leg; its leg element is not imported.',
+      });
+    }
+    if ((rawGeom === undefined || !geometryIsKnown) && idx > 0 && rawGeom === undefined) {
       warnings.push({
         code: 'GEOMETRY_INFERRED',
         severity: 'warning',
