@@ -48,7 +48,12 @@ export function parseRoute(
       if (format !== 'rtz') {
         throw new Error(`${format.toUpperCase()} is not supported as an input format.`);
       }
-      const xmlText = new TextDecoder().decode(bytes);
+      let xmlText: string;
+      try {
+        xmlText = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch {
+        throw new Error('Invalid RTZ file: content is not valid UTF-8.');
+      }
       const r = parseRtz(xmlText, format);
       return { route: r.route, warnings: r.warnings, unverified: false };
     }
