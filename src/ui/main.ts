@@ -85,6 +85,9 @@ fileInput.addEventListener('change', () => {
 
 function setFile(file: File) {
   currentFile = file;
+  currentOutput = null;
+  downloadBtn.disabled = true;
+  results.hidden = true;
   $('dropzone-title').textContent = file.name;
 }
 
@@ -101,17 +104,61 @@ function renderWarnings(warnings: ConversionWarning[]) {
 }
 
 let map: maplibregl.Map | null = null;
+let mapReady = false;
+let pendingGeojson: FeatureCollection<LineString> = { type: 'FeatureCollection', features: [] };
+let pendingCoords: Array<[number, number]> = [];
+
+function applyRouteToMap() {
+  if (!map || !mapReady) return;
+
+  const source = map.getSource('route') as maplibregl.GeoJSONSource | undefined;
+  if (source) {
+    source.setData(pendingGeojson);
+  } else {
+    map.addSource('route', { type: 'geojson', data: pendingGeojson });
+    map.addLayer({
+      id: 'route-line',
+      type: 'line',
+      source: 'route',
+      paint: { 'line-color': '#2F6B4F', 'line-width': 2 },
+    });
+  }
+
+  if (pendingCoords.length === 0) return;
+
+  const first = pendingCoords[0];
+  const hasExtent = pendingCoords.some(([lon, lat]) => lon !== first[0] || lat !== first[1]);
+  if (pendingCoords.length > 1 && hasExtent) {
+    const bounds = new maplibregl.LngLatBounds();
+    for (const coord of pendingCoords) bounds.extend(coord);
+    map.fitBounds(bounds, { padding: 40, maxZoom: 12 });
+  } else {
+    map.easeTo({ center: first as LngLatLike, zoom: 7 });
+  }
+}
+
 function renderMap(route: Route) {
   const segments = splitValidWaypointSegments(route.waypoints);
-  const coords = segments.flat();
-  if (coords.length === 0) return;
+  pendingCoords = segments.flat();
+  pendingGeojson = {
+    type: 'FeatureCollection',
+    features: segments
+      .filter((segment) => segment.length >= 2)
+      .map((coordinates) => ({
+        type: 'Feature' as const,
+        properties: {},
+        geometry: { type: 'LineString' as const, coordinates },
+      })),
+  };
+
+  if (pendingCoords.length === 0 && !map) return;
+
   if (!map) {
     map = new maplibregl.Map({
       container: mapDiv,
       style: {
         version: 8,
         sources: {
-          // Confirmed public tile host; add to CSP in public/_headers.
           osm: {
             type: 'raster',
             tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
@@ -121,39 +168,30 @@ function renderMap(route: Route) {
         },
         layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
       },
-      center: coords[0] as LngLatLike,
+      center: (pendingCoords[0] ?? [0, 0]) as LngLatLike,
       zoom: 5,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-  }
-  const src = map.getSource('route') as maplibregl.GeoJSONSource | undefined;
-  const geojson: FeatureCollection<LineString> = {
-    type: 'FeatureCollection',
-    features: segments
-      .filter((segment) => segment.length >= 2)
-      .map((coordinates) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates } })),
-  };
-  if (src) {
-    src.setData(geojson);
-  } else {
-    map.on('load', () => {
-      map!.addSource('route', { type: 'geojson', data: geojson });
-      // Route line uses the single accent token, never a raw hex elsewhere.
-      map!.addLayer({ id: 'route-line', type: 'line', source: 'route', paint: { 'line-color': '#2F6B4F', 'line-width': 2 } });
-      const bounds = new maplibregl.LngLatBounds();
-      for (const coord of coords) bounds.extend(coord);
-      map!.fitBounds(bounds, { padding: 40 });
+    map.once('load', () => {
+      mapReady = true;
+      applyRouteToMap();
     });
+    return;
   }
+
+  applyRouteToMap();
 }
 
 convertBtn.addEventListener('click', async () => {
   if (!currentFile) return;
+  const file = currentFile;
+  currentOutput = null;
+  downloadBtn.disabled = true;
   convertBtn.disabled = true;
   try {
     const step = densifyStep.value === '' ? undefined : Number(densifyStep.value);
     const result = await convertRoute(
-      currentFile,
+      file,
       {
         targetFormat: targetFormat.value as FormatId,
         rtzVersion: rtzVersion.value as '1.0' | '1.2',
@@ -161,7 +199,9 @@ convertBtn.addEventListener('click', async () => {
       },
       sourceFormat.value === '' ? undefined : (sourceFormat.value as FormatId),
     );
+    if (currentFile !== file) return;
     currentOutput = { bytes: result.outputBytes, filename: result.filename, mimeType: result.mimeType };
+    downloadBtn.disabled = false;
     results.hidden = false;
     renderWarnings(result.warnings);
     tableBody.innerHTML = '';
@@ -182,6 +222,13 @@ convertBtn.addEventListener('click', async () => {
     $('download-name').textContent = result.filename;
     renderMap(result.route);
   } catch (err) {
+    if (currentFile !== file) return;
+    currentOutput = null;
+    downloadBtn.disabled = true;
+    tableBody.innerHTML = '';
+    statsP.textContent = '';
+    $('download-name').textContent = '';
+    renderMap({ meta: { routeName: '', sourceFormat: 'rtz' }, waypoints: [] });
     results.hidden = false;
     renderWarnings([{ code: 'CONVERSION_FAILED', severity: 'error', message: err instanceof Error ? err.message : 'Conversion failed.' }]);
   } finally {
