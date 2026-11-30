@@ -71,13 +71,8 @@ describe('parseRtz', () => {
     const legacy = sampleRtz
       .replace('version="1.2"', 'version="1.0"')
       .replace('http://www.cirm.org/RTZ/1/2', 'http://www.cirm.org/RTZ/1/0')
-      .replace('<schedule ', '<Schedule ')
-      .replace('</schedule>', '</Schedule>')
-      .replace('<manual>', '<Manual>')
-      .replace('</manual>', '</Manual>')
-      .replace('<scheduleElement ', '<SheduleElement ')
-      .replace('</scheduleElement>', '</SheduleElement>')
-      .replace('waypointId="2"', 'id="2"');
+      .replace('<scheduleElement ', '<sheduleElement ')
+      .replace('</scheduleElement>', '</sheduleElement>');
     const { route } = parseRtz(legacy);
     expect(route.waypoints[1].etaIso).toBe('2026-12-01T10:00:00Z');
     expect(route.waypoints[1].leg?.plannedSpeedKn).toBeCloseTo(8.5);
@@ -100,10 +95,19 @@ describe('parseRtz', () => {
     expect(() => parseRtz(wrongNamespace)).toThrow(/requires namespace/);
   });
 
-  it('rejects missing, invalid or duplicate waypoint identity attributes', () => {
+  it('requires v1.2 revisions, allows optional v1.0 revisions, and rejects invalid identities', () => {
     expect(() => parseRtz(sampleRtz.replace('id="1" ', ''))).toThrow(/non-negative integer id/);
     expect(() => parseRtz(sampleRtz.replace('revision="0" ', ''))).toThrow(/non-negative integer revision/);
     expect(() => parseRtz(sampleRtz.replace('id="2" ', 'id="1" '))).toThrow(/duplicate waypoint id/);
+
+    const legacyWithoutRevisions = sampleRtz
+      .replace('version="1.2"', 'version="1.0"')
+      .replace('http://www.cirm.org/RTZ/1/2', 'http://www.cirm.org/RTZ/1/0')
+      .replace(' revision="0"', '')
+      .replace(' revision="3"', '');
+    const parsed = parseRtz(legacyWithoutRevisions);
+    expect(parsed.route.waypoints[0].revision).toBeUndefined();
+    expect(parsed.route.waypoints[1].revision).toBeUndefined();
   });
 
   it('warns when unsupported RTZ attributes or extensions would be discarded', () => {
@@ -204,10 +208,10 @@ describe('writeRtz round trip', () => {
     const route: Route = { meta: { routeName: 'RT', sourceFormat: 'rtz' }, waypoints: [firstWp, secondWp] };
     const written = writeRtz(route, '1.0');
     const xml = new TextDecoder().decode(written.bytes);
-    expect(xml).toContain('<Schedule id="1"');
-    expect(xml).toContain('<Manual>');
-    expect(xml).toContain('<SheduleElement id="1" eta="2026-12-01T09:00:00Z"');
-    expect(xml).toContain('<SheduleElement id="2" eta="2026-12-01T10:00:00Z" speed="8.5"');
+    expect(xml).toContain('<schedule id="1"');
+    expect(xml).toContain('<manual>');
+    expect(xml).toContain('<sheduleElement waypointId="1" eta="2026-12-01T09:00:00Z"');
+    expect(xml).toContain('<sheduleElement waypointId="2" eta="2026-12-01T10:00:00Z" speed="8.5"');
     expect(written.warnings.some((x) => x.field === 'etaIso' || x.field === 'plannedSpeedKn')).toBe(false);
 
     const parsed = parseRtz(xml);
