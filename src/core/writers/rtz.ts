@@ -24,13 +24,7 @@ export function writeRtz(route: Route, version: RtzVersion): {
   const enc = new TextEncoder();
 
   for (const [index, wp] of route.waypoints.entries()) {
-    if (index === 0 && wp.leg && (
-      wp.leg.portsideXtdNm !== undefined ||
-      wp.leg.starboardXtdNm !== undefined ||
-      wp.leg.speedMinKn !== undefined ||
-      wp.leg.speedMaxKn !== undefined ||
-      wp.leg.plannedSpeedKn !== undefined
-    )) {
+    if (index === 0 && wp.leg) {
       warnings.push({
         code: 'FIELD_DROPPED',
         severity: 'warning',
