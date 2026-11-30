@@ -23,8 +23,10 @@ export function writeKml(route: Route): {
     if (wp.turnRadiusNm !== undefined) dropped.push('turnRadius');
     if (wp.leg?.portsideXtdNm !== undefined || wp.leg?.starboardXtdNm !== undefined) dropped.push('XTD');
     if (wp.leg?.speedMinKn !== undefined || wp.leg?.speedMaxKn !== undefined) dropped.push('speed limits');
+    if (wp.leg?.plannedSpeedKn !== undefined) dropped.push('planned speed');
     if (wp.etaIso !== undefined) dropped.push('ETA');
-    if (wp.leg?.geometry === 'Orthodrome') dropped.push('leg geometry (GC)');
+    if (wp.leg !== undefined) dropped.push('leg geometry');
+    if (wp.revision !== undefined) dropped.push('waypoint revision');
     if (dropped.length > 0) {
       warnings.push({
         code: 'FIELD_DROPPED',
@@ -33,6 +35,10 @@ export function writeKml(route: Route): {
         message: `KML export drops ${dropped.join(', ')} for waypoint ${wp.name}.`,
       });
     }
+  }
+
+  if (route.meta.author !== undefined) {
+    warnings.push({ code: 'FIELD_DROPPED', severity: 'warning', field: 'author', message: 'KML export drops the route author.' });
   }
 
   const validWaypoints = route.waypoints.filter(
