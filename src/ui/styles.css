@@ -325,3 +325,40 @@ td:last-child, th:last-child { padding-right: 0; }
   .controls .primary-action { width: 100%; }
   .map { height: 280px; }
 }
+
+
+/* Map coordinate readout, matching the compact navigation controls. */
+.map-coordinate-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 44px;
+  padding: 6px 0;
+  font-variant-numeric: tabular-nums;
+}
+.map-coordinate-bar span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.map-coordinate-bar button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-btn);
+  background: var(--canvas);
+  color: var(--ink);
+}
+.map-coordinate-bar button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (max-width: 420px) {
+  .map-coordinate-bar {
+    align-items: flex-start;
+  }
+  .map-coordinate-bar span {
+    font-size: 0.8rem;
+  }
+}
