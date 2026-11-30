@@ -14,14 +14,15 @@ export function writeCsv(route: Route): {
   const warnings: ConversionWarning[] = [];
   const enc = new TextEncoder();
 
-  const droppedFields = ['XTD', 'turnRadius', 'speed limits', 'ETA', 'leg geometry'];
+  const droppedFields = ['XTD', 'turnRadius', 'speed limits', 'planned speed', 'ETA', 'leg geometry', 'waypoint revision', 'route author'];
   let anyDropped = false;
   for (const wp of route.waypoints) {
     if (
       wp.turnRadiusNm !== undefined || wp.etaIso !== undefined ||
       wp.leg?.portsideXtdNm !== undefined || wp.leg?.starboardXtdNm !== undefined ||
       wp.leg?.speedMinKn !== undefined || wp.leg?.speedMaxKn !== undefined ||
-      wp.leg?.geometry === 'Orthodrome'
+      wp.leg?.plannedSpeedKn !== undefined || wp.leg !== undefined ||
+      wp.revision !== undefined || route.meta.author !== undefined
     ) {
       anyDropped = true;
     }
@@ -64,6 +65,18 @@ export function writeFuruno(route: Route): {
     message: 'Furuno layout is unverified: verify this export on your ECDIS before use.',
   });
   const enc = new TextEncoder();
+  for (const [index, wp] of route.waypoints.entries()) {
+    const dropped: string[] = [];
+    if (wp.etaIso !== undefined) dropped.push('ETA');
+    if (wp.leg?.plannedSpeedKn !== undefined) dropped.push('planned speed');
+    if (wp.revision !== undefined) dropped.push('waypoint revision');
+    if (dropped.length > 0) {
+      warnings.push({ code: 'FIELD_DROPPED', severity: 'warning', waypointIndex: index, field: dropped.join(', '), message: `Furuno CSV export drops ${dropped.join(', ')} for waypoint ${wp.name}.` });
+    }
+  }
+  if (route.meta.author !== undefined) {
+    warnings.push({ code: 'FIELD_DROPPED', severity: 'warning', field: 'author', message: 'Furuno CSV export drops the route author.' });
+  }
   const lines: string[] = [
     'No,Name,Lat,Long,XTD Port,XTD Stbd,Turn Radius,Speed Min,Speed Max,Geometry',
   ];
@@ -80,7 +93,7 @@ export function writeFuruno(route: Route): {
       wp.turnRadiusNm !== undefined ? String(wp.turnRadiusNm) : '',
       wp.leg?.speedMinKn !== undefined ? String(wp.leg.speedMinKn) : '',
       wp.leg?.speedMaxKn !== undefined ? String(wp.leg.speedMaxKn) : '',
-      wp.leg?.geometry ?? 'Loxodrome',
+      wp.leg?.geometry ?? '',
     ].join(','));
   }
   return {
