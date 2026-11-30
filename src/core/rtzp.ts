@@ -4,7 +4,7 @@ import { Unzip, UnzipInflate } from 'fflate';
 import type { ConversionWarning, FormatId, Route } from './model';
 import { parseRtz } from './parsers/rtz';
 
-export const MAX_UNZIPPED_BYTES = 10 * 1024 * 1024; // 10 MB per RTZ entry
+export const MAX_UNZIPPED_BYTES = 1 * 1024 * 1024; // IEC RTZ uncompressed-file limit
 export const MAX_COMPRESSED_BYTES = 10 * 1024 * 1024; // 10 MB archive input
 const MAX_ARCHIVE_ENTRIES = 100;
 
