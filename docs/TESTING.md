@@ -77,3 +77,21 @@ returning zero warnings.
   rendering, offline PWA load.
 - No-network guarantee: convert a file with the Network tab open and confirm
   no request carries the file.
+
+## RTZ schema references
+
+The RTZ parser/writer's version-specific expectations are checked against the
+official CIRM schema index: https://cirm.org/rtz-xml-schemas
+
+- RTZ 1.0 schema (16 February 2015): the waypoint `revision` attribute is
+  optional; schedule containers use lowercase `schedule` and `manual`, and
+  the historical child element spelling is `sheduleElement` with a required
+  `waypointId` attribute.
+- RTZ 1.2 schema (21 October 2020): waypoint `revision` is required and the
+  schedule child is `scheduleElement`, also keyed by `waypointId`.
+- IEC PAS 61174-1:2021 retains the original v1.0 schema and introduces the
+  revised v1.2 schema: https://webstore.iec.ch/en/publication/67774
+
+The application still does not perform full XSD validation. Tests cover the
+version-specific structures represented by the model; they do not claim full
+schema conformance or extension preservation.
