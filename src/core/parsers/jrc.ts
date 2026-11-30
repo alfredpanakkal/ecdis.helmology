@@ -24,11 +24,10 @@ export function parseJrc(text: string, sourceFormat: FormatId = 'jrc-csv'): {
     message: 'JRC layout is unverified: confirm this parse against a real route file on your ECDIS.',
   });
 
-  const clean = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  const lines = clean.split('\n').filter((l) => l.trim().length > 0);
-  if (lines.length === 0) throw new Error('JRC file is empty.');
+  const rows = parseDelimitedRows(text, ',');
+  if (rows.length === 0) throw new Error('JRC file is empty.');
 
-  const header = lines[0].split(',').map((h) => h.trim().toLowerCase());
+  const header = rows[0].map((h) => h.trim().toLowerCase());
   const col = (...names: string[]): number =>
     header.findIndex((h) => names.some((n) => h === n || h.startsWith(n)));
 
