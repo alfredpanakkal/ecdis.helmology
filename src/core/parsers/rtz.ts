@@ -4,6 +4,7 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import type { ConversionWarning, FormatId, LegGeometry, Route, Waypoint } from '../model';
 import { isValidCoord } from '../geodetic';
 
+export const MAX_RTZ_BYTES = 1 * 1024 * 1024; // IEC RTZ uncompressed-file limit
 export const RTZ_VERSIONS = ['1.0', '1.2'] as const;
 export type RtzVersion = (typeof RTZ_VERSIONS)[number];
 
@@ -24,6 +25,9 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
   warnings: ConversionWarning[];
 } {
   const warnings: ConversionWarning[] = [];
+  if (new TextEncoder().encode(xmlText).byteLength > MAX_RTZ_BYTES) {
+    throw new Error('RTZ file exceeds the 1 MB uncompressed size limit.');
+  }
   const xmlValidation = XMLValidator.validate(xmlText);
   if (xmlValidation !== true) {
     throw new Error('Invalid RTZ file: not well-formed XML.');
