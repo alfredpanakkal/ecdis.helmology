@@ -18,6 +18,9 @@
   geometry in Furuno output.
 - **PR #5 — delimited text parsing:** quoted CSV/TSV, escaped quotes, embedded
   newlines, strict UTF-8 and malformed-record rejection.
+- **PR #8 — nautical map coordinates:** adapt Helm.Warning's DMM coordinate
+  display and copy interaction to the existing MapLibre UI; no React/Leaflet
+  dependencies are introduced.
 
 ## Phase 3 blocker — manufacturer compatibility
 
