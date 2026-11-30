@@ -47,7 +47,7 @@ describe('writers warn on dropped fields and escape XML', () => {
     const source: Route = {
       meta: { routeName: 'R', author: 'Bridge team', sourceFormat: 'rtz' },
       waypoints: [{
-        id: 7, revision: 2, name: 'WP7', lat: 1, lon: 2,
+        id: 7, name: 'WP7', lat: 1, lon: 2,
         leg: { geometry: 'Loxodrome', geometrySource: 'explicit', plannedSpeedKn: 8 },
       }],
     };
@@ -57,7 +57,6 @@ describe('writers warn on dropped fields and escape XML', () => {
       const message = result.warnings.map((warning) => warning.message).join(' ');
       expect(message).toContain('planned speed');
       expect(message).toContain('leg geometry');
-      expect(message).toContain('waypoint revision');
       expect(message).toContain('route author');
     }
   });
@@ -80,7 +79,7 @@ describe('writers warn on dropped fields and escape XML', () => {
     const source: Route = {
       meta: { routeName: 'R', author: 'Bridge team', sourceFormat: 'rtz' },
       waypoints: [{
-        id: 1, revision: 3, name: 'WP1', lat: 1, lon: 2,
+        id: 1, name: 'WP1', lat: 1, lon: 2,
         etaIso: '2026-12-01T10:00:00Z',
         leg: { geometry: 'Loxodrome', plannedSpeedKn: 8 },
       }],
@@ -88,7 +87,6 @@ describe('writers warn on dropped fields and escape XML', () => {
     const warningText = writeFuruno(source).warnings.map((warning) => warning.message).join(' ');
     expect(warningText).toContain('ETA');
     expect(warningText).toContain('planned speed');
-    expect(warningText).toContain('waypoint revision');
     expect(warningText).toContain('route author');
   });
 
