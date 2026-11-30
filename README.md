@@ -11,13 +11,11 @@ Part of the Helm series (helmology.com). A separate project from helm.navwarning
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Scaffold (Vite + TypeScript + vitest) | pushed |
-| 1 | Core types, geodetic engine, validator + tests | pushed |
-| 2 | RTZ / RTZP parse + write, round trip | pushed |
-| 3 | Furuno, JRC parsers; GPX, KML, CSV, Furuno writers | pushed (layouts UNVERIFIED) |
-| 4 | Web Worker + typed client | pushed |
-| 5 | UI shell (plain TS + MapLibre) | pushed |
-| 6 | PWA, CSP headers, Cloudflare deploy config | pushed (deploy not run) |
+| 0–1 | Baseline, core model, validation and bounded RTZP extraction | merged (PR #1) |
+| 2 | RTZ / RTZP conversion correctness | draft PR #2; standards verification remains |
+| 3 | Furuno / JRC compatibility | unverified; real manufacturer samples required |
+| 4 | Worker and frontend reliability | draft PR #3; browser verification remains |
+| 5 | PWA, CSP and Cloudflare release verification | pending; no production deploy
 
 Known unverified items:
 
