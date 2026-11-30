@@ -26,9 +26,9 @@ export function parseFuruno(text: string, sourceFormat: FormatId = 'furuno-csv')
     message: 'Furuno layout is unverified: confirm this parse against a real route file on your ECDIS.',
   });
 
-  const clean = text.replace(/^\\uFEFF/, '');
-  const firstLine = clean.split(/\\r?\\n/, 1)[0] ?? '';
-  const delim = firstLine.includes('\\t') ? '\\t' : ',';
+  const clean = text.replace(/^\uFEFF/, '');
+  const firstLine = clean.split(/\r?\n/, 1)[0] ?? '';
+  const delim = firstLine.includes('\t') ? '\t' : ',';
   const rows = parseDelimitedRows(clean, delim);
   if (rows.length === 0) throw new Error('Furuno file is empty.');
 
