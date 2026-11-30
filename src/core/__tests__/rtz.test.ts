@@ -42,6 +42,7 @@ describe('parseRtz', () => {
     expect(route.waypoints[1].leg?.plannedSpeedKn).toBeCloseTo(8.5);
     expect(route.waypoints[1].etaIso).toBe('2026-12-01T10:00:00Z');
     expect(warnings.some((w) => w.code === 'FIELDS_UNSUPPORTED' && w.field === 'schedule')).toBe(true);
+    expect(warnings.some((w) => w.code === 'XSD_VALIDATION_NOT_PERFORMED')).toBe(true);
   });
 
   it('flags missing geometryType as inferred with a warning', () => {
