@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,19 +8,31 @@
     <link rel="manifest" href="/manifest.webmanifest" />
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-      <a class="skip-link" href="#main">Skip to content</a>
-      <h1>ECDIS Route Converter</h1>
+      <a class="brand" href="/">helmology<span class="brand-accent">.com</span><span class="brand-sub">/ecdis</span></a>
+      <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch theme" title="Switch theme">
+        <span id="theme-dot" class="theme-dot" aria-hidden="true"></span><span id="theme-name">Light</span>
+      </button>
     </header>
     <main id="main">
+      <section class="hero">
+        <h1>ECDIS route converter</h1>
+        <p class="lede">Convert between RTZ, RTZP, Furuno, JRC, GPX, KML and CSV. Conversion runs entirely in your browser: no route file ever leaves this device.</p>
+      </section>
+
+      <section class="notice-group">
+        <p class="notice notice-accent"><strong>Verify on ECDIS before use.</strong> This tool does not certify route safety.</p>
+      </section>
+
       <section class="panel">
-        <p class="notice"><strong>Verify on ECDIS before use.</strong> This tool does not certify route safety.</p>
-        <p class="notice">Your file stays in your browser. No route file is uploaded to any server.</p>
         <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose or drop a route file">
-          <p>Drop a route file here, or click to choose.</p>
-          <p class="muted">.rtz, .rtzp, .csv, .txt — max 5 MB</p>
+          <div class="dropzone-icon" aria-hidden="true">⌁</div>
+          <p class="dropzone-title" id="dropzone-title">Drop a route file, or tap to browse</p>
+          <p class="muted">.rtz&nbsp;·&nbsp;.rtzp&nbsp;·&nbsp;.csv&nbsp;·&nbsp;.txt&nbsp;·&nbsp;max 5&nbsp;MB</p>
         </div>
         <input id="file-input" type="file" accept=".rtz,.rtzp,.csv,.txt" hidden />
+
         <div class="controls">
           <label>Source format
             <select id="source-format">
@@ -50,24 +62,36 @@
           <label>GC densify step (NM, optional)
             <input id="densify-step" type="number" min="0" step="1" inputmode="numeric" placeholder="off" />
           </label>
-          <button id="convert" type="button">Convert</button>
+          <button id="convert" type="button" class="primary-action">Convert</button>
         </div>
-        <div id="results" class="results" hidden>
-          <h2>Warnings</h2>
-          <ul id="warnings"></ul>
-          <h2>Waypoints</h2>
-          <div class="table-wrap">
-            <table id="wp-table">
-              <thead><tr><th>#</th><th>Name</th><th>Latitude</th><th>Longitude</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <p id="stats" class="muted"></p>
-          <div id="map" class="map" aria-label="Route map"></div>
-          <button id="download" type="button">Download</button>
+      </section>
+
+      <section id="results" class="results" hidden>
+        <h2>Warnings</h2>
+        <ul id="warnings"></ul>
+
+        <h2>Waypoints</h2>
+        <div class="table-wrap">
+          <table id="wp-table">
+            <thead><tr><th>#</th><th>Name</th><th>Latitude</th><th>Longitude</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="stats" class="muted"></p>
+
+        <h2>Route</h2>
+        <div id="map" class="map" aria-label="Route map"></div>
+
+        <div class="download-row">
+          <button id="download" type="button" class="primary-action">Download</button>
+          <span id="download-name" class="muted"></span>
         </div>
       </section>
     </main>
+    <footer class="site-footer">
+      <p>Spherical earth model, not survey-grade. Verify every converted route on your ECDIS before use.</p>
+      <p><a href="https://helmology.com">helmology.com</a> · part of the Helm series</p>
+    </footer>
     <script type="module" src="/src/ui/main.ts"></script>
   </body>
 </html>

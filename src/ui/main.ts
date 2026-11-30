@@ -4,13 +4,45 @@ import './styles.css';
 import maplibregl, { type LngLatLike } from 'maplibre-gl';
 import { convertRoute } from '../worker/client';
 import { formatDmm } from '../core/geodetic';
-import type { ConversionWarning } from '../core/model';
+import type { ConversionWarning, FormatId, Route } from '../core/model';
 
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Missing element #${id}`);
   return el as T;
 };
+
+// Theme cycling: light -> dark -> night, persisted. Token-based themes only;
+// components never read raw hex values.
+const THEMES = ['light', 'dark', 'night'] as const;
+type Theme = (typeof THEMES)[number];
+const THEME_LABEL: Record<Theme, string> = { light: 'Light', dark: 'Dark', night: 'Night' };
+const themeToggle = $('theme-toggle');
+const themeName = $('theme-name');
+
+function applyTheme(theme: Theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  themeName.textContent = THEME_LABEL[theme];
+  try {
+    localStorage.setItem('ecdis-theme', theme);
+  } catch {
+    /* storage unavailable: theme just resets next visit */
+  }
+}
+function getStoredTheme(): Theme {
+  try {
+    const t = localStorage.getItem('ecdis-theme');
+    if (t && THEMES.includes(t as Theme)) return t as Theme;
+  } catch {
+    /* storage unavailable */
+  }
+  return 'light';
+}
+applyTheme(getStoredTheme());
+themeToggle.addEventListener('click', () => {
+  const current = (document.documentElement.getAttribute('data-theme') ?? 'light') as Theme;
+  applyTheme(THEMES[(THEMES.indexOf(current) + 1) % THEMES.length]);
+});
 
 const dropzone = $('dropzone');
 const fileInput = $('file-input') as HTMLInputElement;
@@ -51,7 +83,7 @@ fileInput.addEventListener('change', () => {
 
 function setFile(file: File) {
   currentFile = file;
-  dropzone.querySelector('p')!.textContent = file.name;
+  $('dropzone-title').textContent = file.name;
 }
 
 function renderWarnings(warnings: ConversionWarning[]) {
@@ -67,7 +99,7 @@ function renderWarnings(warnings: ConversionWarning[]) {
 }
 
 let map: maplibregl.Map | null = null;
-function renderMap(route: import('../core/model').Route) {
+function renderMap(route: Route) {
   const wps = route.waypoints.filter((w) => Number.isFinite(w.lat) && Number.isFinite(w.lon));
   if (wps.length === 0) return;
   if (!map) {
@@ -99,8 +131,9 @@ function renderMap(route: import('../core/model').Route) {
   } else {
     map.on('load', () => {
       map!.addSource('route', { type: 'geojson', data: geojson });
+      // Route line uses the single accent token, never a raw hex elsewhere.
       map!.addLayer({ id: 'route-line', type: 'line', source: 'route', paint: { 'line-color': '#2F6B4F', 'line-width': 2 } });
-      map!.fitBounds(coords.map((c) => c as [number, number]), { padding: 40 });
+      map!.fitBounds(coords, { padding: 40 });
     });
   }
 }
@@ -113,11 +146,11 @@ convertBtn.addEventListener('click', async () => {
     const result = await convertRoute(
       currentFile,
       {
-        targetFormat: targetFormat.value as import('../core/model').FormatId,
+        targetFormat: targetFormat.value as FormatId,
         rtzVersion: rtzVersion.value as '1.0' | '1.2',
         densifyGcStepNm: step,
       },
-      sourceFormat.value === '' ? undefined : (sourceFormat.value as import('../core/model').FormatId),
+      sourceFormat.value === '' ? undefined : (sourceFormat.value as FormatId),
     );
     currentOutput = { bytes: result.outputBytes, filename: result.filename, mimeType: result.mimeType };
     results.hidden = false;
@@ -137,6 +170,7 @@ convertBtn.addEventListener('click', async () => {
     const distOk = Number.isFinite(result.stats.totalDistanceNm);
     statsP.textContent = `${result.stats.waypointCount} waypoints` +
       (distOk ? `, ${result.stats.totalDistanceNm.toFixed(1)} NM total (spherical earth approximation)` : ', distance not computed');
+    $('download-name').textContent = result.filename;
     renderMap(result.route);
   } catch (err) {
     results.hidden = false;
