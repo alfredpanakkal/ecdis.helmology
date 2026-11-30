@@ -6,12 +6,13 @@ import { writeKml } from '../writers/kml';
 
 describe('writer data-loss warnings', () => {
   it('reports planned speed and Loxodrome loss in GPX/KML', () => {
+    const waypoint = {
+      id: 7, revision: 2, name: 'WP7', lat: 1, lon: 2,
+      leg: { geometry: 'Loxodrome' as const, geometrySource: 'explicit' as const, plannedSpeedKn: 8 },
+    } as Route['waypoints'][number] & { revision: number };
     const source: Route = {
       meta: { routeName: 'R', author: 'Bridge team', sourceFormat: 'rtz' },
-      waypoints: [{
-        id: 7, name: 'WP7', lat: 1, lon: 2,
-        leg: { geometry: 'Loxodrome', geometrySource: 'explicit', plannedSpeedKn: 8 },
-      }],
+      waypoints: [waypoint],
     };
     const gpx = writeGpx(source);
     const kml = writeKml(source);
@@ -20,6 +21,7 @@ describe('writer data-loss warnings', () => {
       expect(message).toContain('planned speed');
       expect(message).toContain('leg geometry');
       expect(message).toContain('route author');
+      expect(message).toContain('waypoint revision');
     }
   });
 
@@ -38,18 +40,20 @@ describe('writer data-loss warnings', () => {
   });
 
   it('warns when Furuno CSV drops ETA, planned speed and route author', () => {
+    const waypoint = {
+      id: 1, revision: 3, name: 'WP1', lat: 1, lon: 2,
+      etaIso: '2026-12-01T10:00:00Z',
+      leg: { geometry: 'Loxodrome' as const, plannedSpeedKn: 8 },
+    } as Route['waypoints'][number] & { revision: number };
     const source: Route = {
       meta: { routeName: 'R', author: 'Bridge team', sourceFormat: 'rtz' },
-      waypoints: [{
-        id: 1, name: 'WP1', lat: 1, lon: 2,
-        etaIso: '2026-12-01T10:00:00Z',
-        leg: { geometry: 'Loxodrome', plannedSpeedKn: 8 },
-      }],
+      waypoints: [waypoint],
     };
     const warningText = writeFuruno(source).warnings.map((warning) => warning.message).join(' ');
     expect(warningText).toContain('ETA');
     expect(warningText).toContain('planned speed');
     expect(warningText).toContain('route author');
+    expect(warningText).toContain('waypoint revision');
   });
 
   it('does not invent Loxodrome when a Furuno export has no leg geometry', () => {
