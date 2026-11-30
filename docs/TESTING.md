@@ -48,7 +48,8 @@ untouched in the model), NaN coordinates, negative turn radius / XTDs,
 returning zero warnings.
 
 ### RTZ / RTZP
-- XML syntax, supported version and mandatory route name are checked before import.
+- XML syntax, strict UTF-8, 1 MB uncompressed size, supported version and
+  mandatory route name are checked before import.
 - Waypoint identity/revision, incoming-leg attributes, and route-level v1.2
   manual schedule ETA/speed fields are covered.
 - Missing incoming-leg `geometryType` -> inferred Loxodrome + warning.
