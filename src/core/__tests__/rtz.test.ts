@@ -109,7 +109,10 @@ describe('parseRtz', () => {
     const xml = sampleRtz
       .replace('routeAuthor="Alfred"', 'routeAuthor="Alfred" vesselName="MV Test"')
       .replace('speedMax="15"', 'speedMax="15" safetyDepth="10"')
-      .replace('</routeInfo>', '<extensions><extension manufacturer="Acme" name="extra" /></extensions></routeInfo>');
+      .replace(
+        '<routeInfo routeName="Test Route" routeAuthor="Alfred" />',
+        '<routeInfo routeName="Test Route" routeAuthor="Alfred"><extensions><extension manufacturer="Acme" name="extra" /></extensions></routeInfo>',
+      );
     const { warnings } = parseRtz(xml);
     expect(warnings.some((w) => w.code === 'FIELDS_UNSUPPORTED' && w.field === 'routeInfo')).toBe(true);
     expect(warnings.some((w) => w.code === 'FIELDS_UNSUPPORTED' && w.field === 'leg')).toBe(true);
