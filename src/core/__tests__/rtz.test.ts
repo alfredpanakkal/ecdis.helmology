@@ -139,6 +139,13 @@ describe('parseRtz', () => {
     expect(warnings.some((w) => w.code === 'INVALID_COORD' && w.severity === 'error')).toBe(true);
   });
 
+  it('flags longitude 180 as invalid under the RTZ XSD upper-exclusive bound', () => {
+    const xml = sampleRtz.replace('lon="-45.000000"', 'lon="180.000000"');
+    const { route, warnings } = parseRtz(xml);
+    expect(route.waypoints[1].lon).toBe(180);
+    expect(warnings.some((w) => w.code === 'INVALID_COORD' && w.severity === 'error')).toBe(true);
+  });
+
   it('rejects malformed XML rather than accepting a partial parse', () => {
     expect(() => parseRtz('<route version="1.2"><waypoints>')).toThrow(/not well-formed XML/);
   });
