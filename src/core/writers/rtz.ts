@@ -65,14 +65,16 @@ export function writeRtz(route: Route, version: RtzVersion): {
     wp.etaIso !== undefined || wp.leg?.plannedSpeedKn !== undefined,
   );
   if (scheduled.length > 0) {
-    const scheduleTag = version === '1.0' ? 'Schedule' : 'schedule';
-    const manualTag = version === '1.0' ? 'Manual' : 'manual';
-    const elementTag = version === '1.0' ? 'SheduleElement' : 'scheduleElement';
+    // Both CIRM schemas use lowercase schedule/manual elements. RTZ 1.0
+    // preserves the schema's historical "sheduleElement" spelling.
+    const scheduleTag = 'schedule';
+    const manualTag = 'manual';
+    const elementTag = version === '1.0' ? 'sheduleElement' : 'scheduleElement';
     lines.push('  <schedules>');
     lines.push(`    <${scheduleTag} id="1" name="Manual">`);
     lines.push(`      <${manualTag}>`);
     for (const wp of scheduled) {
-      const attrs = [version === '1.0' ? `id="${wp.id}"` : `waypointId="${wp.id}"`];
+      const attrs = [`waypointId="${wp.id}"`];
       if (wp.etaIso !== undefined) attrs.push(`eta="${esc(wp.etaIso)}"`);
       if (wp.leg?.plannedSpeedKn !== undefined) attrs.push(`speed="${opt(wp.leg.plannedSpeedKn)}"`);
       lines.push(`        <${elementTag} ${attrs.join(' ')} />`);
