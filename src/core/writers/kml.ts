@@ -1,5 +1,5 @@
 // KML writer. Warns on every field it drops. XML-escapes names.
-import type { ConversionWarning, Route } from '../model';
+import type { ConversionWarning, Route, Waypoint } from '../model';
 
 function esc(s: string): string {
   return s
