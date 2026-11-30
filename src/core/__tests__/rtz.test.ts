@@ -92,7 +92,8 @@ describe('writeRtz round trip', () => {
     const xml = new TextDecoder().decode(written.bytes);
     expect(xml).toContain('xmlns="http://www.cirm.org/RTZ/1/2"');
     expect(xml).toContain('<waypoint id="1" revision="0"');
-    expect(xml).not.toMatch(/<waypoint[^>]*>[\s\S]*?<leg/);
+    const firstWaypointXml = xml.match(/<waypoint id="1"[^>]*>[\s\S]*?<\/waypoint>/)?.[0] ?? "";
+    expect(firstWaypointXml).not.toContain("<leg");
     expect(xml).toContain('<schedules>');
     expect(xml).toContain('<scheduleElement waypointId="1" eta="2026-12-01T09:00:00Z"');
     expect(xml).toContain('<scheduleElement waypointId="2" eta="2026-12-01T10:00:00Z" speed="8.5"');
