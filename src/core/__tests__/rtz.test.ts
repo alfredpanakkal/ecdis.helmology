@@ -151,8 +151,8 @@ describe('parseRtzp', () => {
     expect(() => parseRtzp(zip)).toThrow(/exactly one/);
   });
 
-  it('rejects an RTZ entry whose streamed output exceeds the limit', () => {
-    const oversized = new TextEncoder().encode('x'.repeat(10 * 1024 * 1024 + 1));
+  it('rejects an RTZ entry whose streamed output exceeds the 1 MB RTZ limit', () => {
+    const oversized = new TextEncoder().encode('x'.repeat(1 * 1024 * 1024 + 1));
     const zip = zipSync({ 'route.rtz': oversized });
     expect(() => parseRtzp(zip)).toThrow(/unzipped size limit/);
   });
