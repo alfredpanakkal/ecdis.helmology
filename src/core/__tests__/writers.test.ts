@@ -26,20 +26,19 @@ describe('writer data-loss warnings', () => {
   });
 
   it('reports only the fields actually dropped by generic CSV', () => {
-    const source: Route = {
-      meta: { routeName: 'R', sourceFormat: 'rtz' },
-      waypoints: [{
-        id: 1, name: 'WP1', lat: 1, lon: 2,
-        leg: { geometry: 'Loxodrome', plannedSpeedKn: 8 },
-      }],
-    };
+    const waypoint = {
+      id: 1, revision: 2, name: 'WP1', lat: 1, lon: 2,
+      leg: { geometry: 'Loxodrome' as const, plannedSpeedKn: 8 },
+    } as Route['waypoints'][number] & { revision: number };
+    const source: Route = { meta: { routeName: 'R', sourceFormat: 'rtz' }, waypoints: [waypoint] };
     const warning = writeCsv(source).warnings[0];
     expect(warning.message).toContain('planned speed');
     expect(warning.message).toContain('leg geometry');
+    expect(warning.message).toContain('waypoint revision');
     expect(warning.message).not.toContain('turn radius');
   });
 
-  it('warns when Furuno CSV drops ETA, planned speed and route author', () => {
+  it('warns when Furuno CSV drops ETA, planned speed, revision and route author', () => {
     const waypoint = {
       id: 1, revision: 3, name: 'WP1', lat: 1, lon: 2,
       etaIso: '2026-12-01T10:00:00Z',
