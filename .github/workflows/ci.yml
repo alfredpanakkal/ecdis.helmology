@@ -19,6 +19,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Verify local Wrangler version
+        run: npx wrangler --version
       - run: npm run test
       - run: npm run typecheck
       - run: npm run build
