@@ -33,24 +33,7 @@ export function writeRtz(route: Route, version: RtzVersion): {
         message: 'The first RTZ waypoint has no incoming leg; its leg fields were not exported.',
       });
     }
-    if (wp.etaIso && version === '1.0') {
-      warnings.push({
-        code: 'FIELD_DROPPED',
-        severity: 'warning',
-        field: 'etaIso',
-        waypointIndex: index,
-        message: `RTZ ${version} export does not include the application ETA field.`,
-      });
-    }
-    if (wp.leg?.plannedSpeedKn !== undefined && version === '1.0') {
-      warnings.push({
-        code: 'FIELD_DROPPED',
-        severity: 'warning',
-        field: 'plannedSpeedKn',
-        waypointIndex: index,
-        message: `RTZ ${version} export does not include the application planned-speed field.`,
-      });
-    }
+
   }
 
   const namespace = version === '1.2' ? 'http://www.cirm.org/RTZ/1/2' : 'http://www.cirm.org/RTZ/1/0';
@@ -78,24 +61,25 @@ export function writeRtz(route: Route, version: RtzVersion): {
   }
   lines.push('  </waypoints>');
 
-  if (version === '1.2') {
-    const scheduled = route.waypoints.filter((wp) =>
-      wp.etaIso !== undefined || wp.leg?.plannedSpeedKn !== undefined,
-    );
-    if (scheduled.length > 0) {
-      lines.push('  <schedules>');
-      lines.push('    <schedule id="1" name="Manual">');
-      lines.push('      <manual>');
-      for (const wp of scheduled) {
-        const attrs = [`waypointId="${wp.id}"`];
-        if (wp.etaIso !== undefined) attrs.push(`eta="${esc(wp.etaIso)}"`);
-        if (wp.leg?.plannedSpeedKn !== undefined) attrs.push(`speed="${opt(wp.leg.plannedSpeedKn)}"`);
-        lines.push(`        <scheduleElement ${attrs.join(' ')} />`);
-      }
-      lines.push('      </manual>');
-      lines.push('    </schedule>');
-      lines.push('  </schedules>');
+  const scheduled = route.waypoints.filter((wp) =>
+    wp.etaIso !== undefined || wp.leg?.plannedSpeedKn !== undefined,
+  );
+  if (scheduled.length > 0) {
+    const scheduleTag = version === '1.0' ? 'Schedule' : 'schedule';
+    const manualTag = version === '1.0' ? 'Manual' : 'manual';
+    const elementTag = version === '1.0' ? 'SheduleElement' : 'scheduleElement';
+    lines.push('  <schedules>');
+    lines.push(`    <${scheduleTag} id="1" name="Manual">`);
+    lines.push(`      <${manualTag}>`);
+    for (const wp of scheduled) {
+      const attrs = [`waypointId="${wp.id}"`];
+      if (wp.etaIso !== undefined) attrs.push(`eta="${esc(wp.etaIso)}"`);
+      if (wp.leg?.plannedSpeedKn !== undefined) attrs.push(`speed="${opt(wp.leg.plannedSpeedKn)}"`);
+      lines.push(`        <${elementTag} ${attrs.join(' ')} />`);
     }
+    lines.push(`      </${manualTag}>`);
+    lines.push(`    </${scheduleTag}>`);
+    lines.push('  </schedules>');
   }
 
   lines.push('</route>');
