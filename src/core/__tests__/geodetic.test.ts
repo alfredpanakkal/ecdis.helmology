@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseCoordinate, formatDmm, isValidCoord, deltaLonRad, gcDistanceNm, rlDistanceNm, densifyGcNm } from '../geodetic';
+import { parseCoordinate, formatDmm, formatPositionDisplay, isValidCoord, deltaLonRad, gcDistanceNm, rlDistanceNm, densifyGcNm } from '../geodetic';
 
 describe('parseCoordinate', () => {
   // Accept: DD
@@ -172,5 +172,26 @@ describe('densifyGcNm', () => {
     const first = pts[0];
     const norm = ((first.lon + 540) % 360) - 180; // normalize to (-180,180]
     expect(norm).toBeGreaterThan(178.5);
+  });
+});
+
+
+describe('formatPositionDisplay', () => {
+  it('formats latitude and longitude in nautical DMM display style', () => {
+    expect(formatPositionDisplay(25.9118333333, 65.867)).toBe("25° 54.71' N 065° 52.02' E");
+  });
+
+  it('formats southern and western hemispheres', () => {
+    expect(formatPositionDisplay(-12.5, -45.25)).toBe("12° 30.00' S 045° 15.00' W");
+  });
+
+  it('carries rounded minutes into the degree without printing 60.00', () => {
+    expect(formatPositionDisplay(12 + 59.999 / 60, 179 + 59.999 / 60)).toBe("13° 00.00' N 180° 00.00' E");
+  });
+
+  it('rejects invalid and out-of-range coordinates instead of normalising them', () => {
+    expect(formatPositionDisplay(Number.NaN, 10)).toBe('N/A');
+    expect(formatPositionDisplay(91, 10)).toBe('N/A');
+    expect(formatPositionDisplay(10, 181)).toBe('N/A');
   });
 });
