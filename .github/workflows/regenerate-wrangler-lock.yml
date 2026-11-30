@@ -10,7 +10,6 @@ permissions:
 
 jobs:
   update-lockfile:
-    if: github.event.head_commit.message != 'chore(deps): regenerate Wrangler v4 lockfile [lockfile-generated]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
