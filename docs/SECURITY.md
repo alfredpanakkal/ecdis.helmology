@@ -14,8 +14,9 @@ your browser" statement in the UI must be removed.
 ## Input hardening
 
 - File-size cap: 5 MB, checked in the worker before parsing.
-- RTZP guard: compressed archive input capped at 10 MB; extracted RTZ capped at
-  the IEC 1 MB uncompressed limit; exactly one `.rtz` required; unsafe paths rejected.
+- RTZ guard: direct RTZ files and extracted RTZ entries are capped at the IEC
+  1 MB uncompressed limit. RTZP compressed input is capped at 10 MB; exactly
+  one `.rtz` required; unsafe paths rejected. RTZ text is decoded as strict UTF-8.
 - Timeout: the client terminates the worker after 30 s (protects against
   pathological inputs, not a security boundary).
 - All text parsed as UTF-8 with BOM stripping in the tabular parsers.
