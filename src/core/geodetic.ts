@@ -96,6 +96,30 @@ export function formatDmm(dd: number, isLon: boolean): string {
   return `${degStr}°${minStr}'${hemi}`;
 }
 
+/**
+ * Format coordinates in the nautical display style used by Helm.Warning:
+ * 25° 54.71' N 065° 52.02' E.
+ * Invalid or out-of-range positions are not normalised or guessed.
+ */
+export function formatPositionDisplay(lat: number, lon: number): string {
+  if (!isValidCoord(lat, false) || !isValidCoord(lon, true)) return 'N/A';
+
+  const format = (value: number, degreeWidth: number, positive: string, negative: string): string => {
+    const absolute = Math.abs(value);
+    let degrees = Math.floor(absolute);
+    let minutes = Math.round((absolute - degrees) * 60 * 100) / 100;
+    if (minutes >= 60) {
+      degrees += 1;
+      minutes = 0;
+    }
+    const degreeText = String(degrees).padStart(degreeWidth, '0');
+    const minuteText = minutes.toFixed(2).padStart(5, '0');
+    return `${degreeText}° ${minuteText}' ${value >= 0 ? positive : negative}`;
+  };
+
+  return `${format(lat, 2, 'N', 'S')} ${format(lon, 3, 'E', 'W')}`;
+}
+
 export function gcDistanceNm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const phi1 = lat1 * DEG_TO_RAD;
   const phi2 = lat2 * DEG_TO_RAD;
