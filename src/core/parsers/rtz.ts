@@ -240,10 +240,42 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
         continue;
       }
       const value = scheduleValues.get(waypoint.id) ?? {};
-      if (entry['@_eta'] !== undefined && value.etaIso === undefined) value.etaIso = String(entry['@_eta']);
-      if (entry['@_speed'] !== undefined && value.plannedSpeedKn === undefined) {
-        value.plannedSpeedKn = toNum(entry['@_speed']);
+      if (entry['@_eta'] !== undefined) {
+        const eta = String(entry['@_eta']);
+        if (value.etaIso === undefined) value.etaIso = eta;
+        else if (value.etaIso !== eta) {
+          warnings.push({
+            code: 'SCHEDULE_VALUE_CONFLICT',
+            severity: 'warning',
+            waypointIndex: waypoints.indexOf(waypoint),
+            field: 'eta',
+            message: 'Multiple RTZ schedule values specify different ETAs for this waypoint; the first value was retained.',
+          });
+        }
       }
+      if (entry['@_speed'] !== undefined) {
+        const speed = toNum(entry['@_speed']);
+        if (speed === undefined) {
+          warnings.push({
+            code: 'INVALID_SCHEDULE_SPEED',
+            severity: 'warning',
+            waypointIndex: waypoints.indexOf(waypoint),
+            field: 'speed',
+            message: 'RTZ schedule speed is not numeric and was not imported.',
+          });
+        } else if (value.plannedSpeedKn === undefined) {
+          value.plannedSpeedKn = speed;
+        } else if (value.plannedSpeedKn !== speed) {
+          warnings.push({
+            code: 'SCHEDULE_VALUE_CONFLICT',
+            severity: 'warning',
+            waypointIndex: waypoints.indexOf(waypoint),
+            field: 'speed',
+            message: 'Multiple RTZ schedule values specify different speeds for this waypoint; the first value was retained.',
+          });
+        }
+      }
+      warnUnretainedExtensions(entry, warnings, 'scheduleElement', waypoints.indexOf(waypoint));
       scheduleValues.set(waypoint.id, value);
 
       const unsupported = Object.keys(entry).filter((key) =>
@@ -261,9 +293,15 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
   };
 
   for (const schedule of schedules) {
+    warnUnsupportedAttributes(schedule, [], warnings, 'schedule');
+    warnUnretainedExtensions(schedule, warnings, 'schedule');
+    const manual = schedule.manual ?? schedule.Manual;
+    const calculated = schedule.calculated ?? schedule.Calculated;
+    warnUnretainedExtensions(manual, warnings, 'schedule.manual');
+    warnUnretainedExtensions(calculated, warnings, 'schedule.calculated');
     // Manual values take precedence; calculated values fill gaps only.
-    applySchedule(scheduleElements(schedule.manual ?? schedule.Manual));
-    applySchedule(scheduleElements(schedule.calculated ?? schedule.Calculated));
+    applySchedule(scheduleElements(manual));
+    applySchedule(scheduleElements(calculated));
   }
 
   for (const waypoint of waypoints) {
