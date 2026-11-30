@@ -32,3 +32,11 @@ MapLibre lifecycle behavior or mobile browser interactions.
 - Convert a route with the Network tab open; confirm no request contains the
   uploaded route-file bytes.
 - Verify offline PWA load and inspect the CSP console for errors.
+
+## Nautical coordinate readout
+
+- Move the pointer over the map; confirm latitude/longitude are shown in DMM.
+- Tap a map position on a touch device; confirm the selected position is shown.
+- Copy the displayed coordinate and paste it into a plain-text field.
+- Move the pointer outside the map; confirm the readout resets and Copy is disabled.
+- Check north/south and east/west positions, plus values close to a minute-rounding boundary.
