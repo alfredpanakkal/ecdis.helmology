@@ -1,4 +1,4 @@
-# ecdis-helmology.com
+# ecdis.helmology.com
 
 Client-side ECDIS route file converter at ecdis.helmology.com. Converts between
 RTZ v1.0 / v1.2, RTZP, Furuno CSV/TXT, JRC CSV, GPX 1.1, KML and generic CSV.
