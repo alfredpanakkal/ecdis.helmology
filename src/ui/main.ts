@@ -4,7 +4,7 @@ import './styles.css';
 import maplibregl, { type LngLatLike } from 'maplibre-gl';
 import type { FeatureCollection, LineString } from 'geojson';
 import { convertRoute } from '../worker/client';
-import { formatDmm } from '../core/geodetic';
+import { formatDmm, formatPositionDisplay } from '../core/geodetic';
 import { splitValidWaypointSegments } from '../core/route-segments';
 import type { ConversionWarning, FormatId, Route } from '../core/model';
 
@@ -55,6 +55,10 @@ const warningsUl = $('warnings');
 const tableBody = document.querySelector('#wp-table tbody') as HTMLTableSectionElement;
 const statsP = $('stats');
 const mapDiv = $('map');
+const mapCoordinates = $('map-coordinates');
+const copyMapCoordinates = $('copy-map-coordinates') as HTMLButtonElement;
+let cursorCoordinateText = '';
+
 const sourceFormat = $('source-format') as HTMLSelectElement;
 const targetFormat = $('target-format') as HTMLSelectElement;
 const rtzVersion = $('rtz-version') as HTMLSelectElement;
@@ -172,6 +176,31 @@ function renderMap(route: Route) {
       zoom: 5,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+
+    const updateCursorCoordinates = (event: maplibregl.MapMouseEvent) => {
+      const { lat, lng } = event.lngLat;
+      cursorCoordinateText = formatPositionDisplay(lat, lng);
+      mapCoordinates.textContent = cursorCoordinateText;
+      copyMapCoordinates.disabled = cursorCoordinateText === 'N/A';
+      copyMapCoordinates.textContent = 'Copy';
+    };
+    map.on('mousemove', updateCursorCoordinates);
+    map.on('click', updateCursorCoordinates);
+    map.on('mouseout', () => {
+      cursorCoordinateText = '';
+      mapCoordinates.textContent = 'Move over the map or tap a position to read coordinates.';
+      copyMapCoordinates.disabled = true;
+      copyMapCoordinates.textContent = 'Copy';
+    });
+    copyMapCoordinates.addEventListener('click', async () => {
+      if (!cursorCoordinateText || cursorCoordinateText === 'N/A') return;
+      try {
+        await navigator.clipboard.writeText(cursorCoordinateText);
+        copyMapCoordinates.textContent = 'Copied';
+      } catch {
+        copyMapCoordinates.textContent = 'Copy unavailable';
+      }
+    });
     map.once('load', () => {
       mapReady = true;
       applyRouteToMap();
