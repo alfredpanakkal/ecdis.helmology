@@ -66,10 +66,7 @@ returning zero warnings.
 ## Not covered by automated tests (manual)
 
 - The worker wrapper itself (spawn, timeout, termination) — DevTools check.
-- UI behaviours: phone width at 360 px, drag-and-drop, download state after
-  selecting/replacing files and failed conversions, MapLibre initial load,
-  repeated route updates, empty/invalid route clearing, and map refitting.
-- Verify a file selected during an active conversion cannot be overwritten by
-  the previous conversion result.
+- UI behaviours: phone width at 360 px, drag-and-drop, download, MapLibre
+  rendering, offline PWA load.
 - No-network guarantee: convert a file with the Network tab open and confirm
   no request carries the file.
