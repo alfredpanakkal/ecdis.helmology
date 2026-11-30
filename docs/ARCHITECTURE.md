@@ -55,7 +55,7 @@ differences are wrapped into (-180, 180] by `deltaLonRad`.
 
 | Format | Direction | Notes |
 |---|---|---|
-| RTZ 1.0 / 1.2 | in + out | modelled waypoint/incoming-leg fields; v1.2 manual ETA/speed schedule; not full XSD or extension preservation |
+| RTZ 1.0 / 1.2 | in + out | modelled waypoint/incoming-leg fields; legacy v1.0 and v1.2 manual ETA/speed schedules; not full XSD or extension preservation |
 | RTZP | in | one .rtz; 10 MB compressed input cap; 1 MB extracted RTZ cap; traversal guard |
 | Furuno CSV/TXT | in + out | layout UNVERIFIED |
 | JRC CSV | in | layout UNVERIFIED |
