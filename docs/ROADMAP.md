@@ -1,42 +1,47 @@
 # Roadmap
 
-## Done (pushed to main, commit 41b21ce)
+## Completed and merged
 
-- Phase 0: scaffold (Vite + TypeScript + vitest, wrangler config)
-- Phase 1: model, geodetic engine, validator + tests
-- Phase 2: RTZ v1.0/1.2 parser + writer, RTZP container, round-trip tests
-- Phase 3: Furuno/JRC parsers, GPX/KML/CSV/Furuno writers with dropped-field
-  warnings
-- Phase 4: Web Worker + typed Promise client with timeout
-- Phase 5: plain-TS UI shell with MapLibre, warnings list, DMM table
-- Phase 6: PWA config, CSP `_headers`, Cloudflare Workers static assets config
+- Phase 0: Vite + TypeScript scaffold, lockfile and reproducible CI.
+- Phase 1: core model/geodetic/validation tests, bounded RTZP extraction and
+  route-map gap handling. Merged to `main` in PR #1.
 
-## Blockers (need the user)
+## Phase 2 — conversion correctness
 
-1. **Run the toolchain**: `npm install`, `npx vitest run`, `npx tsc --noEmit`,
-   `npm run build`. Tests were written and core logic verified in a sandbox,
-   but vitest/tsc were never executed. Fix anything that surfaces.
-2. **Real RTZ samples** (v1.0 and v1.2) to confirm the attribute names:
-   `portsideXTD`, `starboardXTD`, `speedMin`, `speedMax`, `geometryType`,
-   `radius`.
-3. **Real Furuno and JRC sample files** from ships. Until then both layouts
-   are labelled UNVERIFIED in code and UI.
-4. **Map tile host**: OpenStreetMap tiles are the placeholder. Confirm the
-   host (or switch to a nautical chart source) and keep it in sync with the
-   CSP in `public/_headers`.
+- RTZ parser/writer corrections are in draft PR #2.
+- Remaining: validate against the IEC v1.2 normative dataset and confirm
+  default-waypoint, schedule and schema edge cases.
+- Full XSD validation, multiple schedules, ETD/windows, optional RouteInfo/Leg
+  attributes and manufacturer extensions are not yet retained. Do not claim
+  lossless or fully XSD-conformant RTZ round trips.
 
-## Remaining work
+## Phase 3 — manufacturer compatibility
 
-- Verify vitest/tsc output and fix any failures.
-- Confirm the worker bundling pattern
-  (`new Worker(new URL(...), { type: 'module' })`) with the installed Vite
-  version.
-- Manual browser checks: convert a file, Network tab shows no file upload,
-  phone width 360 px, offline load, CSP console check.
-- DNS: confirm the helmology.com zone is on Cloudflare for the
-  ecdis.helmology.com custom domain; otherwise use a workers.dev subdomain
-  first.
-- Deploy (user runs): `npx wrangler deploy`, attach domain, then online/offline
-  verification. Rollback: `npx wrangler rollback`.
-- Possible future phases: turn-radius feasibility check, RTZ schedule writing,
-  multi-file batch conversion.
+- Furuno CSV/TXT and JRC CSV layouts remain UNVERIFIED.
+- Real, representative exports from the relevant Furuno and JRC ECDIS models
+  are required before confirming headers, field meanings, coordinate notation,
+  row conventions or writer compatibility.
+- Generic CSV quoting/parser hardening can be improved independently, but it
+  does not establish manufacturer compatibility.
+
+## Phase 4 — frontend reliability
+
+- Existing UI and worker remain plain TypeScript + MapLibre + Web Worker.
+- Map lifecycle, route refresh/refit, clearing invalid results and stale
+  download prevention are in draft PR #3.
+- Browser verification remains required at 360 px and desktop widths.
+
+## Phase 5 — release verification
+
+- Verify no route-file upload in the Network tab, offline PWA behaviour, CSP
+  console, and static-asset routing.
+- Cloudflare Workers Builds preview command currently fails with the pinned
+  Wrangler 3.x toolchain. Current Cloudflare Worker Previews require Wrangler
+  4.135.0 or later; the dependency/lockfile update and preview configuration
+  must be reviewed before enabling previews.
+- Production deployment and custom-domain changes remain user-controlled.
+
+## Deferred ideas
+
+- Turn-radius feasibility checks.
+- Multi-file batch conversion.
