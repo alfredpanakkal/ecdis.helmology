@@ -41,7 +41,7 @@ export function writeCsv(route: Route): {
   }
 
   return {
-    bytes: enc.encode(lines.join('\\n')),
+    bytes: enc.encode(lines.join('\n')),
     filename: `${route.meta.routeName.replace(/[^\\w.-]+/g, '_') || 'route'}.csv`,
     mimeType: 'text/csv',
     warnings,
