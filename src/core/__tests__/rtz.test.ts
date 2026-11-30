@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseRtz } from '../parsers/rtz';
+import { parseRtz, MAX_RTZ_BYTES } from '../parsers/rtz';
+import { parseRoute } from '../parsers';
 import { writeRtz } from '../writers/rtz';
 import { validateRoute } from '../validator';
 import { zipSync } from 'fflate';
@@ -59,6 +60,14 @@ describe('parseRtz', () => {
 
   it('rejects malformed XML rather than accepting a partial parse', () => {
     expect(() => parseRtz('<route version="1.2"><waypoints>')).toThrow(/not well-formed XML/);
+  });
+
+  it('rejects RTZ files above the 1 MB uncompressed limit', () => {
+    expect(() => parseRtz(' '.repeat(MAX_RTZ_BYTES + 1))).toThrow(/1 MB uncompressed size limit/);
+  });
+
+  it('rejects invalid UTF-8 instead of replacing invalid bytes', () => {
+    expect(() => parseRoute(new Uint8Array([0xc3, 0x28]), 'route.rtz', 'rtz')).toThrow(/not valid UTF-8/);
   });
 
   it('rejects missing and unsupported schema versions', () => {
