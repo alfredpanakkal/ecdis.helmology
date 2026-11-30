@@ -104,7 +104,7 @@ describe('writers warn on dropped fields and escape XML', () => {
   it('gpx drops XTD/radius/speed/ETA/GC and escapes names', () => {
     const w = writeGpx(route);
     const xml = new TextDecoder().decode(w.bytes);
-    expect(w.warnings.filter((x) => x.code === 'FIELD_DROPPED')).toHaveLength(1);
+    expect(w.warnings.filter((x) => x.code === 'FIELD_DROPPED')).toHaveLength(2);
     expect(xml).toContain('WP&amp;1');
     expect(xml).toContain('T&lt;R');
     expect(xml).not.toContain('2026-12-01');
