@@ -23,7 +23,6 @@ export function writeCsv(route: Route): {
     if (wp.leg?.speedMinKn !== undefined || wp.leg?.speedMaxKn !== undefined) droppedFields.add('speed limits');
     if (wp.leg?.plannedSpeedKn !== undefined) droppedFields.add('planned speed');
     if (wp.leg !== undefined) droppedFields.add('leg geometry');
-    if (wp.revision !== undefined) droppedFields.add('waypoint revision');
   }
   if (droppedFields.size > 0) {
     warnings.push({
@@ -67,7 +66,6 @@ export function writeFuruno(route: Route): {
     const dropped: string[] = [];
     if (wp.etaIso !== undefined) dropped.push('ETA');
     if (wp.leg?.plannedSpeedKn !== undefined) dropped.push('planned speed');
-    if (wp.revision !== undefined) dropped.push('waypoint revision');
     if (dropped.length > 0) {
       warnings.push({ code: 'FIELD_DROPPED', severity: 'warning', waypointIndex: index, field: dropped.join(', '), message: `Furuno CSV export drops ${dropped.join(', ')} for waypoint ${wp.name}.` });
     }
