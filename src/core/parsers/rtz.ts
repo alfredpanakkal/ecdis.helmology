@@ -84,6 +84,13 @@ export function parseRtz(xmlText: string, sourceFormat: FormatId = 'rtz'): {
   if (root['@_xmlns'] !== expectedNamespace) {
     throw new Error(`Invalid RTZ file: version ${version} requires namespace ${expectedNamespace}.`);
   }
+  if (version === '1.2') {
+    warnings.push({
+      code: 'XSD_VALIDATION_NOT_PERFORMED',
+      severity: 'warning',
+      message: 'RTZ 1.2 requires schema validation by the standard. This importer checks XML syntax and selected structural constraints, but does not perform full XSD validation.',
+    });
+  }
 
   const routeInfo = root.routeInfo ?? {};
   warnUnsupportedAttributes(routeInfo, ['@_routeName', '@_routeAuthor'], warnings, 'routeInfo');
