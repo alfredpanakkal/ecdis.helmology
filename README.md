@@ -21,8 +21,9 @@ Part of the Helm series (helmology.com). A separate project from helm.navwarning
 
 Known unverified items:
 
-- RTZ attribute names (`portsideXTD`, `starboardXTD`, `speedMin`, `speedMax`,
-  `geometryType`, `radius`) come from the spec draft, not from real IEC files.
+- RTZ support follows the IEC PAS 61174-1:2021 route/waypoint/incoming-leg
+  structure for the fields represented by the app. Full XSD validation,
+  manufacturer extensions and all optional schedule fields are not yet retained.
 - Furuno and JRC column layouts are documented assumptions. Real sample files
   from ships are needed. Until then these parsers are flagged "unverified".
 - Total distance uses a spherical earth model (3440.065 NM radius). Not
