@@ -12,6 +12,7 @@
 // are flagged with errors, never clamped or guessed.
 import type { ConversionWarning, FormatId, LegGeometry, Route, Waypoint } from '../model';
 import { parseCoordinate, isValidCoord } from '../geodetic';
+import { parseDelimitedRows } from '../delimited';
 
 export function parseFuruno(text: string, sourceFormat: FormatId = 'furuno-csv'): {
   route: Route;
@@ -25,12 +26,13 @@ export function parseFuruno(text: string, sourceFormat: FormatId = 'furuno-csv')
     message: 'Furuno layout is unverified: confirm this parse against a real route file on your ECDIS.',
   });
 
-  const clean = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  const lines = clean.split('\n').filter((l) => l.trim().length > 0);
-  if (lines.length === 0) throw new Error('Furuno file is empty.');
+  const clean = text.replace(/^\uFEFF/, '');
+  const firstLine = clean.split(/[\r\n]/, 1)[0] ?? '';
+  const delim = firstLine.includes('\t') ? '\t' : ',';
+  const rows = parseDelimitedRows(clean, delim);
+  if (rows.length === 0) throw new Error('Furuno file is empty.');
 
-  const delim = lines[0].includes('\t') ? '\t' : ',';
-  const header = lines[0].split(delim).map((h) => h.trim().toLowerCase());
+  const header = rows[0].map((h) => h.trim().toLowerCase());
   const col = (...names: string[]): number =>
     header.findIndex((h) => names.some((n) => h === n || h.startsWith(n)));
 
@@ -48,8 +50,8 @@ export function parseFuruno(text: string, sourceFormat: FormatId = 'furuno-csv')
     throw new Error('Furuno file: cannot find Lat / Long columns. Layout is unverified.');
   }
 
-  const waypoints: Waypoint[] = lines.slice(1).map((line, idx) => {
-    const cells = line.split(delim).map((c) => c.trim());
+  const waypoints: Waypoint[] = rows.slice(1).map((row, idx) => {
+    const cells = row.map((c) => c.trim());
     const lat = parseCoordinate(cells[iLat] ?? '', false);
     const lon = parseCoordinate(cells[iLon] ?? '', true);
     if (lat === null || lon === null ||
@@ -62,7 +64,7 @@ export function parseFuruno(text: string, sourceFormat: FormatId = 'furuno-csv')
         message: `Waypoint ${idx + 1}: invalid or unparseable coordinates in Furuno file.`,
       });
     }
-    const rawGeom = iGeom >= 0 ? cells[iGeom]?.toUpperCase() : undefined;
+    const rawGeom = iGeom >= 0 && cells[iGeom]?.trim() ? cells[iGeom].toUpperCase() : undefined;
     const geometry: LegGeometry =
       rawGeom === 'GC' || rawGeom?.includes('ORTHO') ? 'Orthodrome' : 'Loxodrome';
     const optNum = (i: number, field: string): number | undefined => {

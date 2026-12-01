@@ -5,6 +5,14 @@ import { parseFuruno } from './furuno';
 import { parseJrc } from './jrc';
 import { parseRtzp } from '../rtzp';
 
+function decodeManufacturerText(bytes: Uint8Array, manufacturer: 'Furuno' | 'JRC'): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error(`Invalid ${manufacturer} file: content is not valid UTF-8.`);
+  }
+}
+
 export interface ParseResult {
   route: import('../model').Route;
   warnings: import('../model').ConversionWarning[];
@@ -63,11 +71,11 @@ export function parseRoute(
     }
     case 'furuno-csv':
     case 'furuno-txt': {
-      const r = parseFuruno(new TextDecoder().decode(bytes), format);
+      const r = parseFuruno(decodeManufacturerText(bytes, 'Furuno'), format);
       return { route: r.route, warnings: r.warnings, unverified: r.unverified };
     }
     case 'jrc-csv': {
-      const r = parseJrc(new TextDecoder().decode(bytes), format);
+      const r = parseJrc(decodeManufacturerText(bytes, 'JRC'), format);
       return { route: r.route, warnings: r.warnings, unverified: r.unverified };
     }
     default: {
