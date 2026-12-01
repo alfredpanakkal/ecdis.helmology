@@ -81,6 +81,14 @@
 
         <h2>Route</h2>
         <div id="map" class="map" aria-label="Route map"></div>
+        <div class="map-coordinate-bar">
+          <div class="map-coordinate-readout">
+            <span class="map-coordinate-label">Map position</span>
+            <output id="map-coordinates" class="map-coordinate-value">Move pointer or tap map</output>
+          </div>
+          <button id="copy-map-coordinates" type="button" class="map-coordinate-copy" disabled>Copy</button>
+        </div>
+        <span id="map-coordinate-announcement" class="visually-hidden" aria-live="polite" aria-atomic="true"></span>
 
         <div class="download-row">
           <button id="download" type="button" class="primary-action" disabled>Download</button>
