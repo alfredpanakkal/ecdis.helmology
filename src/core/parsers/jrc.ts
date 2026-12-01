@@ -62,24 +62,34 @@ export function parseJrc(text: string, sourceFormat: FormatId = 'jrc-csv'): {
     const rawGeom = iGeom >= 0 ? cells[iGeom]?.toUpperCase() : undefined;
     const geometry: LegGeometry =
       rawGeom === 'GC' || rawGeom?.includes('ORTHO') ? 'Orthodrome' : 'Loxodrome';
-    const optNum = (i: number): number | undefined => {
+    const optNum = (i: number, field: string): number | undefined => {
       if (i < 0 || cells[i] === undefined || cells[i] === '') return undefined;
-      const n = Number(cells[i]);
-      return Number.isFinite(n) ? n : undefined;
+      const value = Number(cells[i]);
+      if (!Number.isFinite(value)) {
+        warnings.push({
+          code: 'INVALID_OPTIONAL_NUMBER',
+          severity: 'warning',
+          waypointIndex: idx,
+          field,
+          message: `Waypoint ${idx + 1}: invalid numeric value for ${field} in JRC file; value was not imported.`,
+        });
+        return undefined;
+      }
+      return value;
     };
     return {
       id: idx + 1,
       name: cells[iName >= 0 ? iName : 0] || `WP${idx + 1}`,
       lat: lat ?? Number.NaN,
       lon: lon ?? Number.NaN,
-      turnRadiusNm: optNum(iRadius),
+      turnRadiusNm: optNum(iRadius, 'turnRadiusNm'),
       leg: {
         geometry,
         geometrySource: rawGeom !== undefined ? 'explicit' : 'inferred',
-        portsideXtdNm: optNum(iXTDP),
-        starboardXtdNm: optNum(iXTDS),
-        speedMinKn: optNum(iSpeedMin),
-        speedMaxKn: optNum(iSpeedMax),
+        portsideXtdNm: optNum(iXTDP, 'portsideXtdNm'),
+        starboardXtdNm: optNum(iXTDS, 'starboardXtdNm'),
+        speedMinKn: optNum(iSpeedMin, 'speedMinKn'),
+        speedMaxKn: optNum(iSpeedMax, 'speedMaxKn'),
       },
     };
   });
