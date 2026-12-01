@@ -4,7 +4,7 @@ import './styles.css';
 import maplibregl, { type LngLatLike } from 'maplibre-gl';
 import type { FeatureCollection, LineString } from 'geojson';
 import { convertRoute } from '../worker/client';
-import { formatDmm } from '../core/geodetic';
+import { formatDmm, formatPositionDisplay } from '../core/geodetic';
 import { splitValidWaypointSegments } from '../core/route-segments';
 import type { ConversionWarning, FormatId, Route } from '../core/model';
 
@@ -55,6 +55,9 @@ const warningsUl = $('warnings');
 const tableBody = document.querySelector('#wp-table tbody') as HTMLTableSectionElement;
 const statsP = $('stats');
 const mapDiv = $('map');
+const mapCoordinates = $('map-coordinates');
+const copyMapCoordinates = $('copy-map-coordinates') as HTMLButtonElement;
+const mapCoordinateAnnouncement = $('map-coordinate-announcement');
 const sourceFormat = $('source-format') as HTMLSelectElement;
 const targetFormat = $('target-format') as HTMLSelectElement;
 const rtzVersion = $('rtz-version') as HTMLSelectElement;
@@ -62,6 +65,50 @@ const densifyStep = $('densify-step') as HTMLInputElement;
 
 let currentFile: File | null = null;
 let currentOutput: { bytes: Uint8Array; filename: string; mimeType: string } | null = null;
+let currentMapCoordinates: string | null = null;
+
+function updateMapCoordinate(lat: number, lon: number, announceSelection = false) {
+  const formatted = formatPositionDisplay(lat, lon);
+  const nextCoordinates = formatted === 'N/A' ? null : formatted;
+  const coordinateChanged = nextCoordinates !== currentMapCoordinates;
+
+  currentMapCoordinates = nextCoordinates;
+  if (mapCoordinates.textContent !== formatted) {
+    mapCoordinates.textContent = formatted;
+  }
+  if (coordinateChanged) {
+    copyMapCoordinates.disabled = currentMapCoordinates === null;
+    copyMapCoordinates.textContent = 'Copy';
+  }
+
+  if (announceSelection && currentMapCoordinates) {
+    mapCoordinateAnnouncement.textContent = `Selected map position: ${formatted}`;
+  }
+}
+
+copyMapCoordinates.addEventListener('click', async () => {
+  const coordinates = currentMapCoordinates;
+  if (!coordinates) return;
+
+  if (!navigator.clipboard?.writeText) {
+    copyMapCoordinates.textContent = 'Unavailable';
+    mapCoordinateAnnouncement.textContent = 'Clipboard access is unavailable in this browser context.';
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(coordinates);
+    if (currentMapCoordinates === coordinates) {
+      copyMapCoordinates.textContent = 'Copied';
+    }
+    mapCoordinateAnnouncement.textContent = `Copied ${coordinates} to the clipboard.`;
+  } catch {
+    if (currentMapCoordinates === coordinates) {
+      copyMapCoordinates.textContent = 'Copy failed';
+    }
+    mapCoordinateAnnouncement.textContent = 'Could not copy coordinates. Check clipboard permissions.';
+  }
+});
 
 // Dropzone: click and drag, 44px touch target respected via styles.
 dropzone.addEventListener('click', () => fileInput.click());
@@ -172,6 +219,16 @@ function renderMap(route: Route) {
       zoom: 5,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    map.on('mousemove', (event) => {
+      // MapLibre may report a wrapped world-copy longitude outside [-180, 180].
+      // wrap() selects the equivalent canonical longitude; it does not clamp it.
+      const position = event.lngLat.wrap();
+      updateMapCoordinate(position.lat, position.lng);
+    });
+    map.on('click', (event) => {
+      const position = event.lngLat.wrap();
+      updateMapCoordinate(position.lat, position.lng, true);
+    });
     map.once('load', () => {
       mapReady = true;
       applyRouteToMap();
