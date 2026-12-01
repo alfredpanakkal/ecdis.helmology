@@ -91,6 +91,7 @@ copyMapCoordinates.addEventListener('click', async () => {
   if (!coordinates) return;
 
   if (!navigator.clipboard?.writeText) {
+    copyMapCoordinates.textContent = 'Unavailable';
     mapCoordinateAnnouncement.textContent = 'Clipboard access is unavailable in this browser context.';
     return;
   }
@@ -102,6 +103,7 @@ copyMapCoordinates.addEventListener('click', async () => {
     }
     mapCoordinateAnnouncement.textContent = `Copied ${coordinates} to the clipboard.`;
   } catch {
+    copyMapCoordinates.textContent = 'Copy failed';
     mapCoordinateAnnouncement.textContent = 'Could not copy coordinates. Check clipboard permissions.';
   }
 });
