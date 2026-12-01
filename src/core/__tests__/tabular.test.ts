@@ -68,7 +68,7 @@ describe('parseJrc (UNVERIFIED layout)', () => {
     expect(parseJrc(quoted).route.waypoints[0].name).toBe('WP, East');
   });
   it('treats a blank geometry cell as inferred, not explicit', () => {
-    const parsed = parseJrc('WP,Name,Latitude,Longitude,Geometry\\n1,WP1,12,-45,\\n');
+    const parsed = parseJrc('WP,Name,Latitude,Longitude,Geometry\n1,WP1,12,-45,\n');
     expect(parsed.route.waypoints[0].leg?.geometrySource).toBe('inferred');
   });
 });
