@@ -97,7 +97,9 @@ copyMapCoordinates.addEventListener('click', async () => {
 
   try {
     await navigator.clipboard.writeText(coordinates);
-    copyMapCoordinates.textContent = 'Copied';
+    if (currentMapCoordinates === coordinates) {
+      copyMapCoordinates.textContent = 'Copied';
+    }
     mapCoordinateAnnouncement.textContent = `Copied ${coordinates} to the clipboard.`;
   } catch {
     mapCoordinateAnnouncement.textContent = 'Could not copy coordinates. Check clipboard permissions.';
