@@ -11,13 +11,11 @@ Part of the Helm series (helmology.com). A separate project from helm.navwarning
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Scaffold (Vite + TypeScript + vitest) | pushed |
-| 1 | Core types, geodetic engine, validator + tests | pushed |
-| 2 | RTZ / RTZP parse + write, round trip | pushed |
-| 3 | Furuno, JRC parsers; GPX, KML, CSV, Furuno writers | pushed (layouts UNVERIFIED) |
-| 4 | Web Worker + typed client | pushed |
-| 5 | UI shell (plain TS + MapLibre) | pushed |
-| 6 | PWA, CSP headers, Cloudflare deploy config | pushed (deploy not run) |
+| 0–1 | Baseline, core validation and bounded RTZP extraction | merged (PR #1) |
+| 2 | RTZ conversion correctness | draft PR #2; standards verification remains |
+| 3 | Manufacturer compatibility and writer safety | draft PRs #4–#5; Furuno/JRC layouts remain UNVERIFIED |
+| 4 | Frontend / MapLibre reliability | draft PR #3; browser verification remains |
+| 5 | PWA, CSP and Cloudflare Worker Previews | draft PR #6; Preview URL verification remains |
 
 Known unverified items:
 
@@ -58,3 +56,4 @@ npm run build      # production build to dist/
 - [docs/TESTING.md](docs/TESTING.md) — test matrix and how to run it
 - [docs/SECURITY.md](docs/SECURITY.md) — privacy, CSP, size caps, threat model
 - [docs/ROADMAP.md](docs/ROADMAP.md) — remaining work and blockers
+- [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md) — Workers Builds and Preview settings

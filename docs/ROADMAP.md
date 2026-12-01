@@ -1,42 +1,49 @@
 # Roadmap
 
-## Done (pushed to main, commit 41b21ce)
+## Completed and merged
 
-- Phase 0: scaffold (Vite + TypeScript + vitest, wrangler config)
-- Phase 1: model, geodetic engine, validator + tests
-- Phase 2: RTZ v1.0/1.2 parser + writer, RTZP container, round-trip tests
-- Phase 3: Furuno/JRC parsers, GPX/KML/CSV/Furuno writers with dropped-field
-  warnings
-- Phase 4: Web Worker + typed Promise client with timeout
-- Phase 5: plain-TS UI shell with MapLibre, warnings list, DMM table
-- Phase 6: PWA config, CSP `_headers`, Cloudflare Workers static assets config
+- Phase 0–1: Vite/TypeScript baseline, lockfile, CI, core validation tests,
+  bounded RTZP extraction and route-map gap handling. Merged in PR #1.
 
-## Blockers (need the user)
+## Draft pull requests
 
-1. **Run the toolchain**: `npm install`, `npx vitest run`, `npx tsc --noEmit`,
-   `npm run build`. Tests were written and core logic verified in a sandbox,
-   but vitest/tsc were never executed. Fix anything that surfaces.
-2. **Real RTZ samples** (v1.0 and v1.2) to confirm the attribute names:
-   `portsideXTD`, `starboardXTD`, `speedMin`, `speedMax`, `geometryType`,
-   `radius`.
-3. **Real Furuno and JRC sample files** from ships. Until then both layouts
-   are labelled UNVERIFIED in code and UI.
-4. **Map tile host**: OpenStreetMap tiles are the placeholder. Confirm the
-   host (or switch to a nautical chart source) and keep it in sync with the
-   CSP in `public/_headers`.
+- **PR #2 — RTZ conversion correctness:** XML/UTF-8/size validation, waypoint
+  revision, incoming-leg semantics and route-level v1.2 schedule handling.
+  Full XSD conformance and all optional metadata preservation remain open.
+- **PR #3 — frontend reliability:** MapLibre lifecycle, route refresh/refit,
+  invalid-result clearing and stale-download prevention. Browser/device checks
+  remain manual.
+- **PR #4 — writer data-loss warnings:** report fields actually lost by GPX,
+  KML, generic CSV and the assumed Furuno writer; do not invent a default
+  geometry in Furuno output.
+- **PR #5 — delimited text parsing:** quoted CSV/TSV, escaped quotes, embedded
+  newlines, strict UTF-8 and malformed-record rejection.
+- **PR #8 — nautical map coordinates:** adapt Helm.Warning's DMM coordinate
+  display and copy interaction to the existing MapLibre UI; no React/Leaflet
+  dependencies are introduced.
 
-## Remaining work
+## Phase 3 blocker — manufacturer compatibility
 
-- Verify vitest/tsc output and fix any failures.
-- Confirm the worker bundling pattern
-  (`new Worker(new URL(...), { type: 'module' })`) with the installed Vite
-  version.
-- Manual browser checks: convert a file, Network tab shows no file upload,
-  phone width 360 px, offline load, CSP console check.
-- DNS: confirm the helmology.com zone is on Cloudflare for the
-  ecdis.helmology.com custom domain; otherwise use a workers.dev subdomain
-  first.
-- Deploy (user runs): `npx wrangler deploy`, attach domain, then online/offline
-  verification. Rollback: `npx wrangler rollback`.
-- Possible future phases: turn-radius feasibility check, RTZ schedule writing,
-  multi-file batch conversion.
+Furuno/JRC column layouts and device compatibility remain UNVERIFIED. Real
+exports from the target ECDIS models are required to confirm header names,
+coordinate notation, row conventions, field meanings and whether exported
+files can be re-imported by the actual equipment. The generic CSV parser
+improvements in PR #5 do not validate those assumptions.
+
+## Phase 5 — Cloudflare release verification
+
+- **PR #6 — Wrangler Worker Previews:** pin Wrangler 4.135.0, add the
+  `previews` configuration block, verify the local CLI in CI and document
+  Workers Builds commands.
+- Dashboard configuration and a non-production Preview URL check remain
+  manual after merge. No custom domain, production route or production
+  deployment is changed by PR #6.
+- Manual release checks remain: Network tab confirms no route-file upload,
+  360 px mobile layout, offline PWA load, CSP console and static-asset routing.
+
+## Deferred ideas
+
+- Turn-radius feasibility checks.
+- Multi-file batch conversion.
+- Full RTZ XSD validation and lossless preservation of multiple schedules,
+  ETD/windows, optional RouteInfo/Leg attributes and manufacturer extensions.
