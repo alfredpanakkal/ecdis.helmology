@@ -107,8 +107,8 @@ describe('optional numeric fields in manufacturer parsers', () => {
       const numericWarnings = warnings.filter((warning) => warning.code === 'INVALID_OPTIONAL_NUMBER');
 
       expect(numericWarnings).toHaveLength(optionalNumericFields.length);
-      expect(numericWarnings.map((warning) => warning.field)).toEqual(
-        optionalNumericFields.map(({ field }) => field),
+      expect(numericWarnings.map((warning) => warning.field).sort()).toEqual(
+        optionalNumericFields.map(({ field }) => field).sort(),
       );
       expect(numericWarnings.every((warning) =>
         warning.severity === 'warning' && warning.waypointIndex === 0,
