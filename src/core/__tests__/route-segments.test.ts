@@ -7,6 +7,14 @@ const wp = (id: number, lat: number, lon: number): Waypoint => ({
 });
 
 describe('splitValidWaypointSegments', () => {
+  it('returns no segments for an empty route', () => {
+    expect(splitValidWaypointSegments([])).toEqual([]);
+  });
+
+  it('retains one valid coordinate without inventing a line', () => {
+    expect(splitValidWaypointSegments([wp(1, 12, 34)])).toEqual([[[34, 12]]]);
+  });
+
   it('keeps adjacent valid waypoints in the same segment', () => {
     expect(splitValidWaypointSegments([wp(1, 1, 2), wp(2, 3, 4)])).toEqual([[[2, 1], [4, 3]]]);
   });
