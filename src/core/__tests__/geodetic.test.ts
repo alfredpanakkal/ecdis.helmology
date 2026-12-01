@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseCoordinate, formatDmm, isValidCoord, deltaLonRad, gcDistanceNm, rlDistanceNm, densifyGcNm } from '../geodetic';
+import { parseCoordinate, formatDmm, formatPositionDisplay, isValidCoord, deltaLonRad, gcDistanceNm, rlDistanceNm, densifyGcNm } from '../geodetic';
 
 describe('parseCoordinate', () => {
   // Accept: DD
@@ -88,6 +88,38 @@ describe('formatDmm', () => {
       expect(back).not.toBeNull();
       expect(Math.abs((back as number) - val)).toBeLessThan(0.5 / 60 / 1000 + 1e-9);
     }
+  });
+});
+
+
+describe('formatPositionDisplay', () => {
+  it('formats northern/eastern coordinates with nautical degree widths', () => {
+    expect(formatPositionDisplay(25.9118333333, 65.867)).toBe("25° 54.71' N 065° 52.02' E");
+  });
+
+  it('formats southern and western coordinates', () => {
+    expect(formatPositionDisplay(-12.5, -100.25)).toBe("12° 30.00' S 100° 15.00' W");
+  });
+
+  it('uses N and E for zero coordinates', () => {
+    expect(formatPositionDisplay(0, 0)).toBe("00° 00.00' N 000° 00.00' E");
+  });
+
+  it('carries rounded minutes into the next degree', () => {
+    expect(formatPositionDisplay(12 + 59.999 / 60, 179 + 59.999 / 60))
+      .toBe("13° 00.00' N 180° 00.00' E");
+  });
+
+  it('accepts exact geographic boundaries', () => {
+    expect(formatPositionDisplay(90, 180)).toBe("90° 00.00' N 180° 00.00' E");
+    expect(formatPositionDisplay(-90, -180)).toBe("90° 00.00' S 180° 00.00' W");
+  });
+
+  it('rejects non-finite and out-of-range positions without clamping', () => {
+    expect(formatPositionDisplay(Number.NaN, 0)).toBe('N/A');
+    expect(formatPositionDisplay(0, Number.POSITIVE_INFINITY)).toBe('N/A');
+    expect(formatPositionDisplay(90.000001, 0)).toBe('N/A');
+    expect(formatPositionDisplay(0, -180.000001)).toBe('N/A');
   });
 });
 
