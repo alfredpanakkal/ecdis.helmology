@@ -41,8 +41,8 @@ MapLibre lifecycle behavior or mobile browser interactions.
   the pointer leaves the map.
 - Copy the displayed position; confirm the clipboard contains the visible
   coordinate string.
-- Deny clipboard permission or test an insecure context; confirm the UI reports
-  the copy failure without throwing an unhandled error.
+- Deny clipboard permission or test an insecure context; confirm the button
+  visibly reports unavailable/failed and no unhandled error is thrown.
 - Pan across a wrapped world copy near the anti-meridian; confirm displayed
   longitude remains within the canonical geographic range.
 - Confirm pointer movement is not announced continuously by screen readers;
