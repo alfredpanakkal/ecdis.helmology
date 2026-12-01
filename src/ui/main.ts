@@ -69,10 +69,17 @@ let currentMapCoordinates: string | null = null;
 
 function updateMapCoordinate(lat: number, lon: number, announceSelection = false) {
   const formatted = formatPositionDisplay(lat, lon);
-  currentMapCoordinates = formatted === 'N/A' ? null : formatted;
-  mapCoordinates.textContent = formatted;
-  copyMapCoordinates.disabled = currentMapCoordinates === null;
-  copyMapCoordinates.textContent = 'Copy';
+  const nextCoordinates = formatted === 'N/A' ? null : formatted;
+  const coordinateChanged = nextCoordinates !== currentMapCoordinates;
+
+  currentMapCoordinates = nextCoordinates;
+  if (mapCoordinates.textContent !== formatted) {
+    mapCoordinates.textContent = formatted;
+  }
+  if (coordinateChanged) {
+    copyMapCoordinates.disabled = currentMapCoordinates === null;
+    copyMapCoordinates.textContent = 'Copy';
+  }
 
   if (announceSelection && currentMapCoordinates) {
     mapCoordinateAnnouncement.textContent = `Selected map position: ${formatted}`;
