@@ -70,3 +70,84 @@ describe('writers warn on dropped fields and escape XML', () => {
     expect(lines[1]).toContain('045.25000W');
   });
 });
+
+
+const optionalNumericFields = [
+  { header: 'XTD Port', field: 'portsideXtdNm' },
+  { header: 'XTD Stbd', field: 'starboardXtdNm' },
+  { header: 'Turn Radius', field: 'turnRadiusNm' },
+  { header: 'Speed Min', field: 'speedMinKn' },
+  { header: 'Speed Max', field: 'speedMaxKn' },
+] as const;
+
+function optionalNumberInput(
+  format: 'furuno' | 'jrc',
+  values: string[],
+  includeOptionalColumns = true,
+): string {
+  const optionalHeaders = includeOptionalColumns
+    ? optionalNumericFields.map(({ header }) => header)
+    : [];
+  const headers = format === 'furuno'
+    ? ['No', 'Name', 'Lat', 'Long', ...optionalHeaders, 'Geometry']
+    : ['WP', 'Name', 'Latitude', 'Longitude', 'Geometry', ...optionalHeaders];
+  const row = format === 'furuno'
+    ? ['1', 'WP1', '12', '-45', ...(includeOptionalColumns ? values : []), 'RL']
+    : ['1', 'WP1', '12', '-45', 'RL', ...(includeOptionalColumns ? values : [])];
+  return `${headers.join(',')}\n${row.join(',')}\n`;
+}
+
+describe('optional numeric fields in manufacturer parsers', () => {
+  for (const format of ['furuno', 'jrc'] as const) {
+    const parse = format === 'furuno' ? parseFuruno : parseJrc;
+
+    it(`${format} warns for malformed and non-finite optional numeric values`, () => {
+      const invalidValues = ['not-a-number', 'Infinity', 'NaN', 'invalid', '-Infinity'];
+      const { route: parsed, warnings } = parse(optionalNumberInput(format, invalidValues));
+      const numericWarnings = warnings.filter((warning) => warning.code === 'INVALID_OPTIONAL_NUMBER');
+
+      expect(numericWarnings).toHaveLength(optionalNumericFields.length);
+      expect(numericWarnings.map((warning) => warning.field).sort()).toEqual(
+        optionalNumericFields.map(({ field }) => field).sort(),
+      );
+      expect(numericWarnings.every((warning) =>
+        warning.severity === 'warning' && warning.waypointIndex === 0,
+      )).toBe(true);
+      expect(optionalNumericFields.every(({ field }) => {
+        const waypoint = parsed.waypoints[0];
+        return field === 'turnRadiusNm'
+          ? waypoint.turnRadiusNm === undefined
+          : waypoint.leg?.[field] === undefined;
+      })).toBe(true);
+    });
+
+    it(`${format} preserves valid zero values without numeric warnings`, () => {
+      const { route: parsed, warnings } = parse(optionalNumberInput(format, ['0', '0', '0', '0', '0']));
+      const waypoint = parsed.waypoints[0];
+
+      expect(waypoint.turnRadiusNm).toBe(0);
+      expect(waypoint.leg?.portsideXtdNm).toBe(0);
+      expect(waypoint.leg?.starboardXtdNm).toBe(0);
+      expect(waypoint.leg?.speedMinKn).toBe(0);
+      expect(waypoint.leg?.speedMaxKn).toBe(0);
+      expect(warnings.some((warning) => warning.code === 'INVALID_OPTIONAL_NUMBER')).toBe(false);
+    });
+
+    it(`${format} treats blank, absent, and truncated optional values as missing`, () => {
+      const blank = parse(optionalNumberInput(format, ['', '', '', '', '']));
+      const absent = parse(optionalNumberInput(format, [], false));
+      const truncated = parse(format === 'furuno'
+        ? 'No,Name,Lat,Long,XTD Port,XTD Stbd,Turn Radius,Speed Min,Speed Max,Geometry\n1,WP1,12,-45\n'
+        : 'WP,Name,Latitude,Longitude,Geometry,XTD Port,XTD Stbd,Speed Min,Speed Max,Turn Radius\n1,WP1,12,-45,RL\n');
+
+      for (const result of [blank, absent, truncated]) {
+        expect(result.warnings.some((warning) => warning.code === 'INVALID_OPTIONAL_NUMBER')).toBe(false);
+        expect(result.route.waypoints[0].turnRadiusNm).toBeUndefined();
+        expect(result.route.waypoints[0].leg?.portsideXtdNm).toBeUndefined();
+        expect(result.route.waypoints[0].leg?.starboardXtdNm).toBeUndefined();
+        expect(result.route.waypoints[0].leg?.speedMinKn).toBeUndefined();
+        expect(result.route.waypoints[0].leg?.speedMaxKn).toBeUndefined();
+      }
+    });
+  }
+});
