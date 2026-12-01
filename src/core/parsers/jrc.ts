@@ -10,6 +10,7 @@
 //   WP,Name,Latitude,Longitude,Geometry,XTD Port,XTD Stbd,Speed Min,Speed Max,Turn Radius
 import type { ConversionWarning, FormatId, LegGeometry, Route, Waypoint } from '../model';
 import { parseCoordinate, isValidCoord } from '../geodetic';
+import { parseDelimitedRows } from '../delimited';
 
 export function parseJrc(text: string, sourceFormat: FormatId = 'jrc-csv'): {
   route: Route;
@@ -23,11 +24,10 @@ export function parseJrc(text: string, sourceFormat: FormatId = 'jrc-csv'): {
     message: 'JRC layout is unverified: confirm this parse against a real route file on your ECDIS.',
   });
 
-  const clean = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  const lines = clean.split('\n').filter((l) => l.trim().length > 0);
-  if (lines.length === 0) throw new Error('JRC file is empty.');
+  const rows = parseDelimitedRows(text, ',');
+  if (rows.length === 0) throw new Error('JRC file is empty.');
 
-  const header = lines[0].split(',').map((h) => h.trim().toLowerCase());
+  const header = rows[0].map((h) => h.trim().toLowerCase());
   const col = (...names: string[]): number =>
     header.findIndex((h) => names.some((n) => h === n || h.startsWith(n)));
 
@@ -45,8 +45,8 @@ export function parseJrc(text: string, sourceFormat: FormatId = 'jrc-csv'): {
     throw new Error('JRC file: cannot find Latitude / Longitude columns. Layout is unverified.');
   }
 
-  const waypoints: Waypoint[] = lines.slice(1).map((line, idx) => {
-    const cells = line.split(',').map((c) => c.trim());
+  const waypoints: Waypoint[] = rows.slice(1).map((row, idx) => {
+    const cells = row.map((c) => c.trim());
     const lat = parseCoordinate(cells[iLat] ?? '', false);
     const lon = parseCoordinate(cells[iLon] ?? '', true);
     if (lat === null || lon === null ||
@@ -59,7 +59,7 @@ export function parseJrc(text: string, sourceFormat: FormatId = 'jrc-csv'): {
         message: `Waypoint ${idx + 1}: invalid or unparseable coordinates in JRC file.`,
       });
     }
-    const rawGeom = iGeom >= 0 ? cells[iGeom]?.toUpperCase() : undefined;
+    const rawGeom = iGeom >= 0 && cells[iGeom]?.trim() ? cells[iGeom].toUpperCase() : undefined;
     const geometry: LegGeometry =
       rawGeom === 'GC' || rawGeom?.includes('ORTHO') ? 'Orthodrome' : 'Loxodrome';
     const optNum = (i: number, field: string): number | undefined => {

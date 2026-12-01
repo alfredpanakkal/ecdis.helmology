@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { parseFuruno } from '../parsers/furuno';
 import { parseJrc } from '../parsers/jrc';
+import { parseRoute } from '../parsers';
 import { writeGpx } from '../writers/gpx';
 import { writeKml } from '../writers/kml';
 import { writeCsv, writeFuruno } from '../writers/csv';
@@ -25,6 +26,28 @@ describe('parseFuruno (UNVERIFIED layout)', () => {
     expect(r.waypoints[0].lon).toBeCloseTo(-45.25, 6);
     expect(r.waypoints[0].leg?.geometry).toBe('Orthodrome');
   });
+  it('parses quoted waypoint names with commas and escaped quotes', () => {
+    const quoted = 'No,Name,Lat,Long\n1,"WP, ""East""",12.5,045.0W\n';
+    const { route: parsed } = parseFuruno(quoted);
+    expect(parsed.waypoints[0].name).toBe('WP, "East"');
+  });
+  it('round trips a quoted name through the Furuno CSV writer', () => {
+    const source: Route = {
+      meta: { routeName: 'Quoted route', sourceFormat: 'rtz' },
+      waypoints: [{ id: 1, name: 'WP, "East"', lat: 12.5, lon: -45.25 }],
+    };
+    const exported = writeFuruno(source);
+    const imported = parseFuruno(new TextDecoder().decode(exported.bytes));
+    expect(imported.route.waypoints[0].name).toBe('WP, "East"');
+  });
+  it('supports tab-delimited Furuno input', () => {
+    const tabbed = 'No\tName\tLat\tLong\n1\tWP1\t12.5\t045.0W\n';
+    expect(parseFuruno(tabbed).route.waypoints[0].name).toBe('WP1');
+  });
+  it('treats a blank geometry cell as inferred, not explicit', () => {
+    const parsed = parseFuruno('No,Name,Lat,Long,Geometry\n1,WP1,12,-45,\n');
+    expect(parsed.route.waypoints[0].leg?.geometrySource).toBe('inferred');
+  });
   it('flags invalid coordinates as errors, never clamps', () => {
     const bad = 'No,Name,Lat,Long\n1,WP1,91N,181E\n';
     const { warnings } = parseFuruno(bad);
@@ -39,6 +62,17 @@ describe('parseJrc (UNVERIFIED layout)', () => {
     expect(unverified).toBe(true);
     expect(warnings.some((w) => w.code === 'PARSER_UNVERIFIED')).toBe(true);
     expect(r.waypoints[0].lat).toBeCloseTo(12.5, 6);
+  });
+  it('parses quoted waypoint names containing commas', () => {
+    const quoted = 'WP,Name,Latitude,Longitude\n1,"WP, East",12.5,-45\n';
+    expect(parseJrc(quoted).route.waypoints[0].name).toBe('WP, East');
+  });
+});
+
+describe('manufacturer text decoding', () => {
+  it('rejects invalid UTF-8 rather than silently replacing bytes', () => {
+    expect(() => parseRoute(new Uint8Array([0xff]), 'route.csv', 'furuno-csv')).toThrow(/not valid UTF-8/);
+    expect(() => parseRoute(new Uint8Array([0xff]), 'route.csv', 'jrc-csv')).toThrow(/not valid UTF-8/);
   });
 });
 

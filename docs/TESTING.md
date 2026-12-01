@@ -66,7 +66,11 @@ returning zero warnings.
 
 ### Tabular
 - Furuno/JRC parsers: coordinates via `parseCoordinate`, `PARSER_UNVERIFIED`
-  warning present, invalid coordinates produce errors.
+  warning present, invalid coordinates produce errors. Quoted delimiters,
+  escaped quotes, tab-delimited Furuno input and strict UTF-8 are covered.
+- Delimited parser: quoted fields, embedded CRLF/bare CR, BOM, empty records,
+  trailing empty cells and malformed quoting are covered. Manufacturer column
+  layouts remain unverified.
 - Writers: exactly the expected dropped-field warnings per writer; GPX and KML
   escape names (`WP&1`, `T<R`); Furuno writer flagged `unverified`.
 
