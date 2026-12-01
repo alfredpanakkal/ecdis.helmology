@@ -18,6 +18,7 @@ export interface ConversionWarning {
 
 export interface Waypoint {
   id: number;
+  revision?: number; // RTZ waypoint revision; new waypoints start at 0
   name: string;
   lat: number; // [-90, 90]
   lon: number; // [-180, 180]

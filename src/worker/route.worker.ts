@@ -31,7 +31,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
 
     const parsed = parseRoute(fileBytes, filename, sourceFormat);
     const valWarnings = validateRoute(parsed.route);
-    const hasErrors = valWarnings.some((w) => w.severity === 'error');
+    const hasErrors = [...parsed.warnings, ...valWarnings].some((w) => w.severity === 'error');
     const written = writeRoute(parsed.route, options);
 
     // Densification only when explicitly requested. Generated points stay

@@ -48,14 +48,21 @@ untouched in the model), NaN coordinates, negative turn radius / XTDs,
 returning zero warnings.
 
 ### RTZ / RTZP
-- Parse: waypoint named `007` stays a string, explicit geometry, schedule
-  ETA/planned speed read.
-- Missing `geometryType` -> `geometrySource: 'inferred'` + warning.
-- Out-of-range and non-numeric coordinates -> error warnings, value untouched.
-- Round trip v1.2: zero coordinate drift, name/XTD/radius/geometry/speeds/ETA
-  preserved; v1.0 warns that ETA is dropped; round trip passes validation.
-- RTZP: one .rtz parses; no .rtz, two .rtz files, and `../evil.rtz` paths
-  rejected with clear errors.
+- XML syntax, strict UTF-8, 1 MB uncompressed size, supported version and
+  mandatory route name are checked before import.
+- Waypoint identity/revision, namespace/version matching, incoming-leg
+  attributes, and defaultWaypoint behavior are covered.
+- Default XTD/speed/radius values are applied, but default geometryType is not;
+  missing incoming-leg geometry is inferred with a warning.
+- Route-level v1.2 scheduleElement and legacy v1.0 SheduleElement structures
+  are parsed and written with their version-specific names/identifier fields.
+- Out-of-range coordinates -> error warnings; values remain untouched.
+- RTZ 1.2 explicitly warns that full XSD validation is not performed; this
+  importer checks XML syntax and selected structural constraints only.
+- Round trips cover the modelled v1.0/v1.2 fields; full XSD and extension
+  preservation are not claimed.
+- RTZP: one .rtz parses; no/multiple .rtz entries, unsafe paths, excessive
+  entries, and extracted data above 1 MB are rejected.
 
 ### Tabular
 - Furuno/JRC parsers: coordinates via `parseCoordinate`, `PARSER_UNVERIFIED`
@@ -70,3 +77,21 @@ returning zero warnings.
   rendering, offline PWA load.
 - No-network guarantee: convert a file with the Network tab open and confirm
   no request carries the file.
+
+## RTZ schema references
+
+The RTZ parser/writer's version-specific expectations are checked against the
+official CIRM schema index: https://cirm.org/rtz-xml-schemas
+
+- RTZ 1.0 schema (16 February 2015): the waypoint `revision` attribute is
+  optional; schedule containers use lowercase `schedule` and `manual`, and
+  the historical child element spelling is `sheduleElement` with a required
+  `waypointId` attribute.
+- RTZ 1.2 schema (21 October 2020): waypoint `revision` is required and the
+  schedule child is `scheduleElement`, also keyed by `waypointId`.
+- IEC PAS 61174-1:2021 retains the original v1.0 schema and introduces the
+  revised v1.2 schema: https://webstore.iec.ch/en/publication/67774
+
+The application still does not perform full XSD validation. Tests cover the
+version-specific structures represented by the model; they do not claim full
+schema conformance or extension preservation.
