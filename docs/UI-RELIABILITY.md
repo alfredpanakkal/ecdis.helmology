@@ -45,7 +45,7 @@ MapLibre lifecycle behavior or mobile browser interactions.
   visibly reports unavailable/failed and no unhandled error is thrown.
 - Pan across a wrapped world copy near the anti-meridian; confirm displayed
   longitude remains within the canonical geographic range.
-- Confirm pointer movement is not announced continuously by screen readers;
-  a map click is announced once as a selected position.
+- Confirm the coordinate readout itself is not a live region, so pointer
+  movement is not announced continuously; only a map click is announced once.
 - If the pointer moves while a copy operation is pending, confirm the button
   does not show the new position as copied unless that exact value was copied.
