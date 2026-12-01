@@ -11,7 +11,7 @@ const route: Route = {
   waypoints: [
     { id: 1, name: 'WP&1', lat: 12.5, lon: -45.25, turnRadiusNm: 0.5, etaIso: '2026-12-01T10:00:00Z',
       leg: { geometry: 'Orthodrome', geometrySource: 'explicit', portsideXtdNm: 0.2, starboardXtdNm: 0.2, speedMinKn: 5, speedMaxKn: 15 } },
-    { id: 2, name: 'WP2', lat: 13, lon: -45, leg: { geometry: 'Loxodrome', geometrySource: 'explicit' } },
+    { id: 2, name: 'WP2', lat: 13, lon: -45 },
   ],
 };
 

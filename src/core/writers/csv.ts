@@ -1,5 +1,5 @@
 // Generic CSV writer and Furuno-format CSV writer. Both warn on dropped fields.
-import type { ConversionWarning, Route } from '../model';
+import type { ConversionWarning, Route, Waypoint } from '../model';
 
 function csvField(s: string): string {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -13,24 +13,23 @@ export function writeCsv(route: Route): {
 } {
   const warnings: ConversionWarning[] = [];
   const enc = new TextEncoder();
+  const droppedFields = new Set<string>();
 
-  const droppedFields = ['XTD', 'turnRadius', 'speed limits', 'ETA', 'leg geometry'];
-  let anyDropped = false;
+  if (route.meta.author !== undefined) droppedFields.add('route author');
   for (const wp of route.waypoints) {
-    if (
-      wp.turnRadiusNm !== undefined || wp.etaIso !== undefined ||
-      wp.leg?.portsideXtdNm !== undefined || wp.leg?.starboardXtdNm !== undefined ||
-      wp.leg?.speedMinKn !== undefined || wp.leg?.speedMaxKn !== undefined ||
-      wp.leg?.geometry === 'Orthodrome'
-    ) {
-      anyDropped = true;
-    }
+    if (wp.turnRadiusNm !== undefined) droppedFields.add('turn radius');
+    if (wp.etaIso !== undefined) droppedFields.add('ETA');
+    if (wp.leg?.portsideXtdNm !== undefined || wp.leg?.starboardXtdNm !== undefined) droppedFields.add('XTD');
+    if (wp.leg?.speedMinKn !== undefined || wp.leg?.speedMaxKn !== undefined) droppedFields.add('speed limits');
+    if (wp.leg?.plannedSpeedKn !== undefined) droppedFields.add('planned speed');
+    if (wp.leg !== undefined) droppedFields.add('leg geometry');
+    if ((wp as Waypoint & { revision?: number }).revision !== undefined) droppedFields.add('waypoint revision');
   }
-  if (anyDropped) {
+  if (droppedFields.size > 0) {
     warnings.push({
       code: 'FIELD_DROPPED',
       severity: 'warning',
-      message: `Generic CSV export drops: ${droppedFields.join(', ')}.`,
+      message: `Generic CSV export drops: ${[...droppedFields].join(', ')}.`,
     });
   }
 
@@ -64,6 +63,18 @@ export function writeFuruno(route: Route): {
     message: 'Furuno layout is unverified: verify this export on your ECDIS before use.',
   });
   const enc = new TextEncoder();
+  for (const [index, wp] of route.waypoints.entries()) {
+    const dropped: string[] = [];
+    if (wp.etaIso !== undefined) dropped.push('ETA');
+    if (wp.leg?.plannedSpeedKn !== undefined) dropped.push('planned speed');
+    if ((wp as Waypoint & { revision?: number }).revision !== undefined) dropped.push('waypoint revision');
+    if (dropped.length > 0) {
+      warnings.push({ code: 'FIELD_DROPPED', severity: 'warning', waypointIndex: index, field: dropped.join(', '), message: `Furuno CSV export drops ${dropped.join(', ')} for waypoint ${wp.name}.` });
+    }
+  }
+  if (route.meta.author !== undefined) {
+    warnings.push({ code: 'FIELD_DROPPED', severity: 'warning', field: 'author', message: 'Furuno CSV export drops the route author.' });
+  }
   const lines: string[] = [
     'No,Name,Lat,Long,XTD Port,XTD Stbd,Turn Radius,Speed Min,Speed Max,Geometry',
   ];
@@ -80,7 +91,7 @@ export function writeFuruno(route: Route): {
       wp.turnRadiusNm !== undefined ? String(wp.turnRadiusNm) : '',
       wp.leg?.speedMinKn !== undefined ? String(wp.leg.speedMinKn) : '',
       wp.leg?.speedMaxKn !== undefined ? String(wp.leg.speedMaxKn) : '',
-      wp.leg?.geometry ?? 'Loxodrome',
+      wp.leg?.geometry ?? '',
     ].join(','));
   }
   return {
