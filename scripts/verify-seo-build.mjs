@@ -100,7 +100,7 @@ async function verifyBuiltAssets() {
 
 async function waitForServer(child, url, getOutput) {
   for (let attempt = 0; attempt < 30; attempt += 1) {
-    if (child.exitCode !== null) throw new Error(`Wrangler preview exited before becoming ready: ${getOutput()}`);
+    if (child.exitCode !== null) throw new Error(`Vite preview exited before becoming ready: ${getOutput()}`);
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(1_000) });
       if (response.ok) return;
@@ -109,7 +109,7 @@ async function waitForServer(child, url, getOutput) {
     }
     await delay(500);
   }
-  throw new Error('Wrangler preview did not become ready within 45 seconds');
+  throw new Error('Vite preview did not become ready within 45 seconds');
 }
 
 async function verifyStaticPreviewRouting() {
@@ -124,7 +124,7 @@ async function verifyStaticPreviewRouting() {
 
   try {
     await waitForServer(child, `${baseUrl}/robots.txt`, () => output);
-    console.log('Wrangler local preview is ready.');
+    console.log('Vite production preview is ready.');
 
     const checks = [
       ['/robots.txt', 'text/plain'],
