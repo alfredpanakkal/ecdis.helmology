@@ -19,6 +19,7 @@ import verifyGuide from '../../../public/guides/verify-converted-route/index.htm
 import transferGuide from '../../../public/guides/transfer-routes-between-ecdis/index.html?raw';
 import privacyGuide from '../../../public/guides/route-file-privacy/index.html?raw';
 import faqPage from '../../../public/guides/faq/index.html?raw';
+import guideStyles from '../../../public/seo-pages.css?raw';
 
 const landingPages = [
   { html: rtzPage, url: 'https://ecdis.helmology.com/rtz-converter/' },
@@ -84,6 +85,10 @@ describe('technical SEO assets', () => {
     expect(notFoundPage).toContain('<meta name="robots" content="noindex, follow">');
     expect(notFoundPage).toContain('<h1>Page not found</h1>');
     expect(JSON.parse(wranglerConfig).assets.not_found_handling).toBe('404-page');
+  });
+
+  it('uses explicit standalone CSS values for guide pages', () => {
+    expect(guideStyles).not.toContain('var(--');
   });
 
   it('keeps FAQ structured data synchronized with visible questions', () => {
