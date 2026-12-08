@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://ecdis.helmology.com/</loc>
-  </url>
+  <url><loc>https://ecdis.helmology.com/</loc></url>
+  <url><loc>https://ecdis.helmology.com/rtz-converter/</loc></url>
+  <url><loc>https://ecdis.helmology.com/rtzp-converter/</loc></url>
+  <url><loc>https://ecdis.helmology.com/furuno-converter/</loc></url>
+  <url><loc>https://ecdis.helmology.com/jrc-converter/</loc></url>
+  <url><loc>https://ecdis.helmology.com/gpx-kml-converter/</loc></url>
 </urlset>
