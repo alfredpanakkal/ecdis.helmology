@@ -154,6 +154,7 @@ async function verifyCloudflareRouting() {
     assert((await missing.text()).includes('Page not found'), 'Cloudflare 404 response did not serve the custom 404 page');
 
     console.log('Cloudflare local routing smoke test passed: crawl endpoints and static pages return 200; unknown paths return the custom 404.');
+    if (process.env.RUN_LIGHTHOUSE === 'true') await runLighthouse();
   } finally {
     child.kill('SIGTERM');
   }
@@ -172,6 +173,7 @@ async function runLighthouse() {
       `${baseUrl}/`,
       '--only-categories=performance,accessibility,best-practices,seo',
       '--chrome-flags=--headless --no-sandbox',
+      '--max-wait-for-load=15000',
       ...(report.preset === 'desktop' ? ['--preset=desktop'] : []),
       '--output=json',
       `--output-path=${report.output}`,
@@ -198,4 +200,3 @@ async function runLighthouse() {
 
 await verifyBuiltAssets();
 await verifyCloudflareRouting();
-if (process.env.RUN_LIGHTHOUSE === 'true') await runLighthouse();
