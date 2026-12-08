@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<title>What Is an RTZ File? ECDIS Route Exchange Explained | Helmology</title><meta name="description" content="Learn what RTZ route files contain, how RTZ 1.0 and 1.2 relate to IEC PAS 61174-1:2021, and what to verify before exchanging routes.">
+<link rel="canonical" href="https://ecdis.helmology.com/guides/what-is-rtz/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/seo-pages.css">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Helmology"><meta property="og:title" content="What Is an RTZ File? ECDIS Route Exchange Explained | Helmology"><meta property="og:description" content="Learn what RTZ route files contain, how RTZ 1.0 and 1.2 relate to IEC PAS 61174-1:2021, and what to verify before exchanging routes."><meta property="og:url" content="https://ecdis.helmology.com/guides/what-is-rtz/"><meta property="og:image" content="https://ecdis.helmology.com/og-image.svg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="What Is an RTZ File? ECDIS Route Exchange Explained | Helmology"><meta name="twitter:description" content="Learn what RTZ route files contain, how RTZ 1.0 and 1.2 relate to IEC PAS 61174-1:2021, and what to verify before exchanging routes."><meta name="twitter:image" content="https://ecdis.helmology.com/og-image.svg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ecdis.helmology.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://ecdis.helmology.com/guides/"},{"@type":"ListItem","position":3,"name":"What is an RTZ file?","item":"https://ecdis.helmology.com/guides/what-is-rtz/"}]},{"@type":"TechArticle","headline":"What is an RTZ file?","description":"Learn what RTZ route files contain, how RTZ 1.0 and 1.2 relate to IEC PAS 61174-1:2021, and what to verify before exchanging routes.","mainEntityOfPage":"https://ecdis.helmology.com/guides/what-is-rtz/","datePublished":"2026-12-08","dateModified":"2026-12-08","publisher":{"@type":"Organization","name":"Helmology","url":"https://helmology.com/"}}]}</script>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="/">helmology<span>.com</span> / ECDIS</a><nav class="site-nav" aria-label="Main navigation"><a href="/">Converter</a><a href="/guides/">Guides</a><a href="/rtz-converter/">RTZ</a><a href="/rtzp-converter/">RTZP</a><a href="/furuno-converter/">Furuno</a><a href="/jrc-converter/">JRC</a></nav></header>
+<main>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">What is an RTZ file?</li></ol></nav>
+<p class="article-meta">Helmology ECDIS Guide · Updated 8 December 2026</p>
+<h1>What is an RTZ file?</h1><p class="lede">RTZ is a standardized route plan exchange format used to transfer route information between compatible maritime navigation systems and applications.</p>
+<section><h2>RTZ is an XML route exchange format</h2><p>An RTZ file is an XML-encoded representation of a route plan. A route plan is built from waypoints; waypoints after the first can carry information about the leg from the preceding waypoint. The format is intended to support route exchange between compatible shipboard systems and between ship and shore.</p></section>
+<section><h2>RTZ versions 1.0 and 1.2</h2><p>IEC PAS 61174-1:2021 addresses interoperability issues identified in the original RTZ specification. It defines a revised version 1.2 schema while retaining the original version 1.0 schema. The existence of a version number does not mean every optional field or vendor extension is handled identically by every ECDIS.</p></section>
+<section><h2>What RTZ does not guarantee</h2><p>An RTZ file is a data-exchange representation, not a navigational safety approval. Importing a file successfully does not prove that all route attributes were retained, that the route is safe for a particular vessel, or that the receiving ECDIS will interpret every field in the same way.</p></section>
+<section><h2>Using the Helmology converter</h2><p>The converter parses supported route content in the browser, displays waypoints and warnings, and exports supported formats. It does not claim full XSD coverage or retention of every optional schedule field and manufacturer extension. Review warnings and compare the output with the source file.</p></section>
+<section><h2>References</h2><ul class="source-list"><li><a href="https://webstore.iec.ch/en/publication/67774" target="_blank" rel="noopener noreferrer">IEC PAS 61174-1:2021 — Route plan exchange format (RTZ)</a></li></ul></section>
+<aside class="content-card notice"><strong>Important:</strong> The converter is a file-processing aid, not an ECDIS safety or compliance approval. Follow the vessel's procedures and verify the route on the receiving system.</aside>
+<p><a class="action" href="/">Open the ECDIS route converter</a></p>
+<p><a href="/guides/">Browse all ECDIS guides</a></p>
+</main>
+<footer class="site-footer"><p>Helmology ECDIS Route Converter · <a href="/">Open converter</a> · <a href="https://helmology.com/">Helmology home</a></p></footer>
+</body></html>
