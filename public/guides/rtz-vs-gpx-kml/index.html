@@ -15,6 +15,15 @@
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">RTZ vs GPX vs KML: what is the difference?</li></ol></nav>
 <p class="article-meta">Helmology ECDIS Guide · Updated 8 December 2026</p>
 <h1>RTZ vs GPX vs KML: what is the difference?</h1><p class="lede">RTZ, GPX and KML can all represent geographic route information, but they serve different exchange and mapping needs. They are not interchangeable containers for every ECDIS route attribute.</p>
+<table class="guide-table">
+<caption>High-level comparison of common route file formats</caption>
+<thead><tr><th scope="col">Format</th><th scope="col">Primary purpose</th><th scope="col">Typical use</th><th scope="col">Important limitation</th></tr></thead>
+<tbody>
+<tr><th scope="row">RTZ</th><td>Maritime route-plan exchange</td><td>Transfer supported route plans between compatible navigation systems</td><td>Field retention and interpretation can differ by implementation and version</td></tr>
+<tr><th scope="row">GPX</th><td>GPS waypoint and track exchange</td><td>Mapping and geographic review</td><td>Does not represent the full set of ECDIS-specific route attributes</td></tr>
+<tr><th scope="row">KML</th><td>Geospatial visualization</td><td>Display route geometry in compatible mapping applications</td><td>Not a complete ECDIS route-plan replacement</td></tr>
+<tr><th scope="row">CSV</th><td>Tabular data exchange</td><td>Spreadsheet inspection and selected waypoint fields</td><td>No universal ECDIS route schema; route semantics may be omitted</td></tr>
+</tbody></table>
 <section><h2>RTZ: route-plan exchange</h2><p>RTZ is designed specifically for route-plan exchange in maritime navigation. It can represent waypoints and route-leg information defined by the supported schema. The receiving equipment still needs to interpret and validate the imported plan.</p></section>
 <section><h2>GPX: GPS and mapping exchange</h2><p>GPX is an XML-based format widely used by GPS and mapping software. It is useful for sharing waypoint and track data, but its data model does not cover the full set of ECDIS-specific route attributes represented in RTZ.</p></section>
 <section><h2>KML: geospatial visualization</h2><p>KML is commonly used to display geographic features in mapping applications. It is useful for visual inspection and sharing route geometry, but it is not a replacement for a full ECDIS route plan.</p></section>
