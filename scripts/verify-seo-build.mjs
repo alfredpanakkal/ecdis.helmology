@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { access, readFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { resolve } from 'node:path';
@@ -103,7 +104,10 @@ async function waitForServer(child, url, getOutput) {
     if (child.exitCode !== null) throw new Error(`Vite preview exited before becoming ready: ${getOutput()}`);
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(1_000) });
-      if (response.ok) return;
+      if (response.ok) {
+        await response.body?.cancel();
+        return;
+      }
     } catch {
       // The local preview is still starting.
     }
@@ -156,7 +160,11 @@ async function verifyStaticPreviewRouting() {
     console.log('Static preview smoke test passed: crawl endpoints and landing pages return 200. Cloudflare 404-page behavior is configured and checked by Wrangler dry-run.');
     if (process.env.RUN_LIGHTHOUSE === 'true') await runLighthouse();
   } finally {
-    child.kill('SIGTERM');
+    if (child.exitCode === null && child.signalCode === null) {
+      child.kill('SIGTERM');
+      await Promise.race([once(child, 'exit'), delay(3_000)]);
+      if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+    }
   }
 }
 
