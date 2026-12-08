@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<title>RTZ vs GPX vs KML: ECDIS Route Formats Compared | Helmology</title><meta name="description" content="Compare RTZ, GPX and KML route formats, what each is designed to represent, and why conversions may omit ECDIS-specific information.">
+<link rel="canonical" href="https://ecdis.helmology.com/guides/rtz-vs-gpx-kml/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/seo-pages.css">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Helmology"><meta property="og:title" content="RTZ vs GPX vs KML: ECDIS Route Formats Compared | Helmology"><meta property="og:description" content="Compare RTZ, GPX and KML route formats, what each is designed to represent, and why conversions may omit ECDIS-specific information."><meta property="og:url" content="https://ecdis.helmology.com/guides/rtz-vs-gpx-kml/"><meta property="og:image" content="https://ecdis.helmology.com/og-image.svg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="RTZ vs GPX vs KML: ECDIS Route Formats Compared | Helmology"><meta name="twitter:description" content="Compare RTZ, GPX and KML route formats, what each is designed to represent, and why conversions may omit ECDIS-specific information."><meta name="twitter:image" content="https://ecdis.helmology.com/og-image.svg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ecdis.helmology.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://ecdis.helmology.com/guides/"},{"@type":"ListItem","position":3,"name":"RTZ vs GPX vs KML: what is the difference?","item":"https://ecdis.helmology.com/guides/rtz-vs-gpx-kml/"}]},{"@type":"TechArticle","headline":"RTZ vs GPX vs KML: what is the difference?","description":"Compare RTZ, GPX and KML route formats, what each is designed to represent, and why conversions may omit ECDIS-specific information.","mainEntityOfPage":"https://ecdis.helmology.com/guides/rtz-vs-gpx-kml/","datePublished":"2026-12-08","dateModified":"2026-12-08","publisher":{"@type":"Organization","name":"Helmology","url":"https://helmology.com/"}}]}</script>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="/">helmology<span>.com</span> / ECDIS</a><nav class="site-nav" aria-label="Main navigation"><a href="/">Converter</a><a href="/guides/">Guides</a><a href="/rtz-converter/">RTZ</a><a href="/rtzp-converter/">RTZP</a><a href="/furuno-converter/">Furuno</a><a href="/jrc-converter/">JRC</a></nav></header>
+<main>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">RTZ vs GPX vs KML: what is the difference?</li></ol></nav>
+<p class="article-meta">Helmology ECDIS Guide · Updated 8 December 2026</p>
+<h1>RTZ vs GPX vs KML: what is the difference?</h1><p class="lede">RTZ, GPX and KML can all represent geographic route information, but they serve different exchange and mapping needs. They are not interchangeable containers for every ECDIS route attribute.</p>
+<section><h2>RTZ: route-plan exchange</h2><p>RTZ is designed specifically for route-plan exchange in maritime navigation. It can represent waypoints and route-leg information defined by the supported schema. The receiving equipment still needs to interpret and validate the imported plan.</p></section>
+<section><h2>GPX: GPS and mapping exchange</h2><p>GPX is an XML-based format widely used by GPS and mapping software. It is useful for sharing waypoint and track data, but its data model does not cover the full set of ECDIS-specific route attributes represented in RTZ.</p></section>
+<section><h2>KML: geospatial visualization</h2><p>KML is commonly used to display geographic features in mapping applications. It is useful for visual inspection and sharing route geometry, but it is not a replacement for a full ECDIS route plan.</p></section>
+<section><h2>CSV: tabular inspection</h2><p>CSV presents selected route fields in rows and columns. It is useful for data review and spreadsheet workflows, but a generic CSV file has no universal ECDIS route schema.</p></section>
+<section><h2>Choosing a target format</h2><p>Use RTZ when the receiving system expects a supported RTZ route plan. Use GPX or KML when the goal is mapping or visual review. Use CSV for tabular inspection. Always inspect the converter's warnings because fields may be omitted when moving between different data models.</p></section>
+<section><h2>References</h2><ul class="source-list"><li><a href="https://webstore.iec.ch/en/publication/67774" target="_blank" rel="noopener noreferrer">IEC PAS 61174-1:2021 — RTZ</a></li></ul></section>
+<aside class="content-card notice"><strong>Important:</strong> The converter is a file-processing aid, not an ECDIS safety or compliance approval. Follow the vessel's procedures and verify the route on the receiving system.</aside>
+<p><a class="action" href="/">Open the ECDIS route converter</a></p>
+<p><a href="/guides/">Browse all ECDIS guides</a></p>
+</main>
+<footer class="site-footer"><p>Helmology ECDIS Route Converter · <a href="/">Open converter</a> · <a href="https://helmology.com/">Helmology home</a></p></footer>
+</body></html>
