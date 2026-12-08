@@ -112,9 +112,8 @@ async function waitForServer(child, url, getOutput) {
   throw new Error('Wrangler preview did not become ready within 45 seconds');
 }
 
-// Use the newest compatibility date supported by Wrangler's bundled local workerd; production keeps wrangler.jsonc's configured date.
-async function verifyCloudflareRouting() {
-  const child = spawn('npx', ['wrangler', 'dev', '--ip', '127.0.0.1', '--port', '8791', '--compatibility-date', '2026-09-25', '--log-level', 'info'], {
+async function verifyStaticPreviewRouting() {
+  const child = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', '8791', '--strictPort'], {
     cwd: root,
     stdio: ['ignore', 'pipe', 'pipe'],
     env: process.env,
@@ -155,7 +154,7 @@ async function verifyCloudflareRouting() {
     assert(missing.status === 404, `Unknown URL returned HTTP ${missing.status}, expected 404`);
     assert((await missing.text()).includes('Page not found'), 'Cloudflare 404 response did not serve the custom 404 page');
 
-    console.log('Cloudflare local routing smoke test passed: crawl endpoints and static pages return 200; unknown paths return the custom 404.');
+    console.log('Static preview smoke test passed: crawl endpoints and landing pages return 200; unknown paths return 404. Wrangler validates the production 404-page configuration separately.');
     if (process.env.RUN_LIGHTHOUSE === 'true') await runLighthouse();
   } finally {
     child.kill('SIGTERM');
@@ -219,4 +218,4 @@ async function runLighthouse() {
 }
 
 await verifyBuiltAssets();
-await verifyCloudflareRouting();
+await verifyStaticPreviewRouting();
