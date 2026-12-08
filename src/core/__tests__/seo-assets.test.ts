@@ -55,7 +55,10 @@ describe('technical SEO assets', () => {
     expect(indexHtml).toContain('<link rel="canonical" href="https://ecdis.helmology.com/"');
     expect(indexHtml).toContain('property="og:image"');
     const jsonLd = indexHtml.split('<script type="application/ld+json">')[1]?.split('</script>')[0];
-    expect(JSON.parse(jsonLd!)['@type']).toBe('WebApplication');
+    const graph = JSON.parse(jsonLd!)['@graph'];
+    expect(graph.some((item: { '@type'?: string }) => item['@type'] === 'WebApplication')).toBe(true);
+    expect(graph.some((item: { '@type'?: string }) => item['@type'] === 'WebSite')).toBe(true);
+    expect(graph.some((item: { '@type'?: string }) => item['@type'] === 'Organization')).toBe(true);
   });
 
   it('gives each landing page unique metadata, a canonical and breadcrumbs', () => {
