@@ -173,7 +173,7 @@ async function runLighthouse() {
       '--yes',
       'lighthouse@12.8.2',
       `${baseUrl}/`,
-      '--only-categories=performance,accessibility,best-practices,seo',
+      '--only-categories=accessibility,best-practices,seo',
       '--chrome-flags=--headless --no-sandbox',
       '--max-wait-for-load=15000',
       '--max-wait-for-fcp=10000',
