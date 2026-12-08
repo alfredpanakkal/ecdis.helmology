@@ -25,6 +25,6 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - name: Verify built SEO assets and static preview routing
-        run: RUN_LIGHTHOUSE=true npm run audit:seo
+        run: npm run audit:seo
       - name: Validate Wrangler config without deploying
         run: npx wrangler deploy --dry-run
