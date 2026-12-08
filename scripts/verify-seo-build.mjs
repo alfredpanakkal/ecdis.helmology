@@ -98,9 +98,9 @@ async function verifyBuiltAssets() {
   console.log(`SEO build validation passed: ${urls.length} canonical pages, valid XML, unique metadata, valid JSON-LD and internal links.`);
 }
 
-async function waitForServer(child, url) {
+async function waitForServer(child, url, getOutput) {
   for (let attempt = 0; attempt < 60; attempt += 1) {
-    if (child.exitCode !== null) throw new Error('Wrangler preview exited before becoming ready');
+    if (child.exitCode !== null) throw new Error(`Wrangler preview exited before becoming ready: ${getOutput()}`);
     try {
       const response = await fetch(url);
       if (response.ok) return;
@@ -113,14 +113,17 @@ async function waitForServer(child, url) {
 }
 
 async function verifyCloudflareRouting() {
-  const child = spawn('npx', ['wrangler', 'dev', '--local', '--ip', '127.0.0.1', '--port', '8791', '--log-level', 'error'], {
+  const child = spawn('npx', ['wrangler', 'dev', '--ip', '127.0.0.1', '--port', '8791', '--log-level', 'info'], {
     cwd: root,
-    stdio: 'ignore',
+    stdio: ['ignore', 'pipe', 'pipe'],
     env: process.env,
   });
+  let output = '';
+  child.stdout.on('data', (chunk) => { output += chunk.toString(); });
+  child.stderr.on('data', (chunk) => { output += chunk.toString(); });
 
   try {
-    await waitForServer(child, `${baseUrl}/robots.txt`);
+    await waitForServer(child, `${baseUrl}/robots.txt`, () => output);
 
     const checks = [
       ['/robots.txt', 'text/plain'],
