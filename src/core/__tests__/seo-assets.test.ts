@@ -46,13 +46,17 @@ describe('technical SEO assets', () => {
 
   it('gives each landing page unique metadata, a canonical and breadcrumbs', () => {
     const titles = new Set<string>();
+    const descriptions = new Set<string>();
     for (const page of landingPages) {
       const title = page.html.split('<title>')[1]?.split('</title>')[0];
       expect(title).toBeTruthy();
       expect(titles.has(title!)).toBe(false);
       titles.add(title!);
       expect(page.html).toContain(`<link rel="canonical" href="${page.url}"`);
-      expect(page.html).toContain('name="description"');
+      const description = page.html.split('name="description" content="')[1]?.split('"')[0];
+      expect(description).toBeTruthy();
+      expect(descriptions.has(description!)).toBe(false);
+      descriptions.add(description!);
       expect(page.html).toContain('aria-label="Breadcrumb"');
       expect(page.html).toContain('application/ld+json');
       expect(page.html).toContain('href="/"');
