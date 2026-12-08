@@ -99,17 +99,17 @@ async function verifyBuiltAssets() {
 }
 
 async function waitForServer(child, url, getOutput) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
+  for (let attempt = 0; attempt < 30; attempt += 1) {
     if (child.exitCode !== null) throw new Error(`Wrangler preview exited before becoming ready: ${getOutput()}`);
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
+      const response = await fetch(url, { signal: AbortSignal.timeout(1_000) });
       if (response.ok) return;
     } catch {
       // The local preview is still starting.
     }
     await delay(500);
   }
-  throw new Error('Wrangler preview did not become ready within 30 seconds');
+  throw new Error('Wrangler preview did not become ready within 45 seconds');
 }
 
 // Use the newest compatibility date supported by Wrangler's bundled local workerd; production keeps wrangler.jsonc's configured date.
@@ -125,6 +125,7 @@ async function verifyCloudflareRouting() {
 
   try {
     await waitForServer(child, `${baseUrl}/robots.txt`, () => output);
+    console.log('Wrangler local preview is ready.');
 
     const checks = [
       ['/robots.txt', 'text/plain'],
@@ -140,7 +141,8 @@ async function verifyCloudflareRouting() {
     ];
 
     for (const [path, expectedType] of checks) {
-      const response = await fetch(`${baseUrl}${path}`, { signal: AbortSignal.timeout(10_000) });
+      const response = await fetch(`${baseUrl}${path}`, { signal: AbortSignal.timeout(5_000) });
+      console.log(`Verified ${path}: HTTP ${response.status}`);
       const contentType = response.headers.get('content-type') ?? '';
       assert(response.status === 200, `${path} returned HTTP ${response.status}`);
       assert(contentType.includes(expectedType), `${path} returned unexpected content type: ${contentType}`);
@@ -149,7 +151,7 @@ async function verifyCloudflareRouting() {
       if (path === '/sitemap.xml') assert(body.includes('<urlset'), 'sitemap.xml response is not XML');
     }
 
-    const missing = await fetch(`${baseUrl}/seo-smoke-test-not-a-real-page/`, { signal: AbortSignal.timeout(10_000) });
+    const missing = await fetch(`${baseUrl}/seo-smoke-test-not-a-real-page/`, { signal: AbortSignal.timeout(5_000) });
     assert(missing.status === 404, `Unknown URL returned HTTP ${missing.status}, expected 404`);
     assert((await missing.text()).includes('Page not found'), 'Cloudflare 404 response did not serve the custom 404 page');
 
