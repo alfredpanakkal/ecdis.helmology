@@ -12,6 +12,13 @@ import jrcPage from '../../../public/jrc-converter/index.html?raw';
 import gpxKmlPage from '../../../public/gpx-kml-converter/index.html?raw';
 import notFoundPage from '../../../public/404.html?raw';
 import wranglerConfig from '../../../wrangler.jsonc?raw';
+import guideHub from '../../../public/guides/index.html?raw';
+import rtzGuide from '../../../public/guides/what-is-rtz/index.html?raw';
+import formatsGuide from '../../../public/guides/rtz-vs-gpx-kml/index.html?raw';
+import verifyGuide from '../../../public/guides/verify-converted-route/index.html?raw';
+import transferGuide from '../../../public/guides/transfer-routes-between-ecdis/index.html?raw';
+import privacyGuide from '../../../public/guides/route-file-privacy/index.html?raw';
+import faqPage from '../../../public/guides/faq/index.html?raw';
 
 const landingPages = [
   { html: rtzPage, url: 'https://ecdis.helmology.com/rtz-converter/' },
@@ -19,6 +26,13 @@ const landingPages = [
   { html: furunoPage, url: 'https://ecdis.helmology.com/furuno-converter/' },
   { html: jrcPage, url: 'https://ecdis.helmology.com/jrc-converter/' },
   { html: gpxKmlPage, url: 'https://ecdis.helmology.com/gpx-kml-converter/' },
+  { html: guideHub, url: 'https://ecdis.helmology.com/guides/' },
+  { html: rtzGuide, url: 'https://ecdis.helmology.com/guides/what-is-rtz/' },
+  { html: formatsGuide, url: 'https://ecdis.helmology.com/guides/rtz-vs-gpx-kml/' },
+  { html: verifyGuide, url: 'https://ecdis.helmology.com/guides/verify-converted-route/' },
+  { html: transferGuide, url: 'https://ecdis.helmology.com/guides/transfer-routes-between-ecdis/' },
+  { html: privacyGuide, url: 'https://ecdis.helmology.com/guides/route-file-privacy/' },
+  { html: faqPage, url: 'https://ecdis.helmology.com/guides/faq/' },
 ];
 
 describe('technical SEO assets', () => {
@@ -67,6 +81,13 @@ describe('technical SEO assets', () => {
     expect(notFoundPage).toContain('<meta name="robots" content="noindex, follow">');
     expect(notFoundPage).toContain('<h1>Page not found</h1>');
     expect(JSON.parse(wranglerConfig).assets.not_found_handling).toBe('404-page');
+  });
+
+  it('keeps FAQ structured data synchronized with visible questions', () => {
+    const faqJson = faqPage.split('<script type="application/ld+json">')[1]?.split('</script>')[0];
+    const faq = JSON.parse(faqJson!);
+    expect(faq['@type']).toBe('FAQPage');
+    for (const entity of faq.mainEntity) expect(faqPage).toContain(entity.name);
   });
 
   it('provides a local SVG favicon and 1200x630 social image', () => {
