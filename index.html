@@ -40,26 +40,41 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Helmology ECDIS Route Converter",
-        "url": "https://ecdis.helmology.com/",
-        "description": "A browser-based ECDIS route converter for RTZ, RTZP, Furuno, JRC, GPX, KML and CSV route files. Files are processed locally on the user's device.",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "browserRequirements": "Requires a modern browser with JavaScript and Web Worker support",
-        "featureList": [
-          "ECDIS route file conversion",
-          "RTZ and RTZP support",
-          "Furuno and JRC route file import",
-          "GPX, KML and CSV export",
-          "Local browser processing without route file uploads"
-        ],
-        "isAccessibleForFree": true,
-        "publisher": {
-          "@type": "Organization",
-          "name": "Helmology",
-          "url": "https://helmology.com/"
-        }
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://helmology.com/#organization",
+            "name": "Helmology",
+            "url": "https://helmology.com/"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://ecdis.helmology.com/#website",
+            "name": "Helmology ECDIS",
+            "url": "https://ecdis.helmology.com/",
+            "publisher": { "@id": "https://helmology.com/#organization" }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://ecdis.helmology.com/#route-converter",
+            "name": "Helmology ECDIS Route Converter",
+            "url": "https://ecdis.helmology.com/",
+            "description": "A browser-based ECDIS route converter for RTZ, RTZP, Furuno, JRC, GPX, KML and CSV route files. Files are processed locally on the user's device.",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires a modern browser with JavaScript and Web Worker support",
+            "featureList": [
+              "ECDIS route file conversion",
+              "RTZ and RTZP support",
+              "Furuno and JRC route file import",
+              "GPX, KML and CSV export",
+              "Local browser processing without route file uploads"
+            ],
+            "isAccessibleForFree": true,
+            "publisher": { "@id": "https://helmology.com/#organization" },
+            "isPartOf": { "@id": "https://ecdis.helmology.com/#website" }
+          }
+        ]
       }
     </script>
   </head>
@@ -157,6 +172,7 @@
         <a href="/furuno-converter/">Furuno file guide</a>
         <a href="/jrc-converter/">JRC file guide</a>
         <a href="/gpx-kml-converter/">GPX and KML guide</a>
+        <a href="/guides/">ECDIS guides and FAQ</a>
       </nav>
     </main>
     <footer class="site-footer">
