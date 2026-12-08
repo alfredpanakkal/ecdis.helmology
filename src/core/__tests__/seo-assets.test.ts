@@ -87,6 +87,15 @@ describe('technical SEO assets', () => {
     expect(JSON.parse(wranglerConfig).assets.not_found_handling).toBe('404-page');
   });
 
+  it('provides TechArticle and breadcrumb structured data for editorial guides', () => {
+    for (const page of [rtzGuide, formatsGuide, verifyGuide, transferGuide, privacyGuide]) {
+      const jsonLd = page.split('<script type="application/ld+json">')[1]?.split('</script>')[0];
+      const graph = JSON.parse(jsonLd!)['@graph'];
+      expect(graph.some((item: { '@type'?: string }) => item['@type'] === 'TechArticle')).toBe(true);
+      expect(graph.some((item: { '@type'?: string }) => item['@type'] === 'BreadcrumbList')).toBe(true);
+    }
+  });
+
   it('uses explicit standalone CSS values for guide pages', () => {
     expect(guideStyles).not.toContain('var(--');
   });
