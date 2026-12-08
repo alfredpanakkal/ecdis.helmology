@@ -174,6 +174,7 @@ async function runLighthouse() {
       '--only-categories=performance,accessibility,best-practices,seo',
       '--chrome-flags=--headless --no-sandbox',
       '--max-wait-for-load=15000',
+      '--max-wait-for-fcp=10000',
       ...(report.preset === 'desktop' ? ['--preset=desktop'] : []),
       '--output=json',
       `--output-path=${report.output}`,
@@ -182,8 +183,20 @@ async function runLighthouse() {
 
     await new Promise((resolvePromise, reject) => {
       const child = spawn('npx', args, { cwd: root, stdio: 'inherit', env: process.env });
-      child.on('error', reject);
-      child.on('exit', (code) => code === 0 ? resolvePromise() : reject(new Error(`Lighthouse ${report.preset} exited with code ${code}`)));
+      const timeout = setTimeout(() => {
+        child.kill('SIGTERM');
+        reject(new Error(`Lighthouse ${report.preset} exceeded the 120-second audit limit`));
+      }, 120_000);
+      child.on('error', (error) => {
+        clearTimeout(timeout);
+        reject(error);
+      });
+      child.on('exit', (code) => {
+        clearTimeout(timeout);
+        code === 0
+          ? resolvePromise()
+          : reject(new Error(`Lighthouse ${report.preset} exited with code ${code}`));
+      });
     });
 
     const result = JSON.parse(await readFile(report.output, 'utf8'));
