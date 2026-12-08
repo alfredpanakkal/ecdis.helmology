@@ -113,7 +113,7 @@ async function waitForServer(child, url, getOutput) {
 }
 
 async function verifyStaticPreviewRouting() {
-  const child = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', '8791', '--strictPort'], {
+  const child = spawn(process.execPath, [resolve(root, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', '8791', '--strictPort'], {
     cwd: root,
     stdio: ['ignore', 'pipe', 'pipe'],
     env: process.env,
