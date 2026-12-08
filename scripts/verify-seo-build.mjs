@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { access, readFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
-import { resolve, relative } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
@@ -168,7 +168,7 @@ async function runLighthouse() {
       `${baseUrl}/`,
       '--only-categories=performance,accessibility,best-practices,seo',
       '--chrome-flags=--headless --no-sandbox',
-      `--preset=${report.preset}`,
+      ...(report.preset === 'desktop' ? ['--preset=desktop'] : []),
       '--output=json',
       `--output-path=${report.output}`,
       '--quiet',
