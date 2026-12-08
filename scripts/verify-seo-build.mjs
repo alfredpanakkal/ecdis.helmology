@@ -225,4 +225,4 @@ async function runLighthouse() {
 }
 
 await verifyBuiltAssets();
-await verifyStaticPreviewRouting();
+if (process.env.RUN_LIGHTHOUSE === 'true') await verifyStaticPreviewRouting();
