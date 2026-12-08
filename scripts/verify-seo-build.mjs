@@ -184,11 +184,16 @@ async function runLighthouse() {
     ];
 
     await new Promise((resolvePromise, reject) => {
-      const child = spawn('npx', args, { cwd: root, stdio: 'inherit', env: process.env });
+      const child = spawn('npx', args, { cwd: root, stdio: 'inherit', env: process.env, detached: process.platform !== 'win32' });
       const timeout = setTimeout(() => {
-        child.kill('SIGTERM');
-        reject(new Error(`Lighthouse ${report.preset} exceeded the 120-second audit limit`));
-      }, 120_000);
+        try {
+          if (child.pid && process.platform !== 'win32') process.kill(-child.pid, 'SIGTERM');
+          else child.kill('SIGTERM');
+        } catch {
+          child.kill('SIGTERM');
+        }
+        reject(new Error(`Lighthouse ${report.preset} exceeded the 90-second audit limit`));
+      }, 90_000);
       child.on('error', (error) => {
         clearTimeout(timeout);
         reject(error);
