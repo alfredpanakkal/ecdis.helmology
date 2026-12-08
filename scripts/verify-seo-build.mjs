@@ -60,9 +60,9 @@ async function verifyBuiltAssets() {
     assert(await exists(filePath), `Sitemap URL has no built HTML file: ${url}`);
 
     const html = await readFile(filePath, 'utf8');
-    const title = html.match(/<title>([^<]+)<\\/title>/)?.[1]?.trim();
-    const description = html.match(/<meta\\s+name="description"\\s+content="([^"]+)"/)?.[1]?.trim();
-    const canonical = html.match(/<link\\s+rel="canonical"\\s+href="([^"]+)"/)?.[1];
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1]?.trim();
+    const description = html.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1]?.trim();
+    const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/)?.[1];
 
     assert(title, `Missing title: ${url}`);
     assert(description, `Missing meta description: ${url}`);
@@ -72,7 +72,7 @@ async function verifyBuiltAssets() {
     titles.add(title);
     descriptions.add(description);
 
-    const jsonLdBlocks = [...html.matchAll(/<script\\s+type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)];
+    const jsonLdBlocks = [...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
     for (const block of jsonLdBlocks) JSON.parse(block[1]);
     pageHtml.push({ url, html });
   }
@@ -86,7 +86,7 @@ async function verifyBuiltAssets() {
   }
 
   for (const { url, html } of pageHtml) {
-    const links = [...html.matchAll(/href="(\\/[^"#?]*)"/g)].map((match) => match[1]);
+    const links = [...html.matchAll(/href="(\/[^"#?]*)"/g)].map((match) => match[1]);
     for (const link of links) {
       const target = link.endsWith('/') ? `${link}index.html` : link;
       const targetPath = resolve(dist, `.${target}`);
