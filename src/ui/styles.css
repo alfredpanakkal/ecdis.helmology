@@ -383,3 +383,21 @@ td:last-child, th:last-child { padding-right: 0; }
   .controls .primary-action { width: 100%; }
   .map { height: 280px; }
 }
+
+/* Search-friendly format navigation */
+.format-guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-md) var(--space-lg);
+  font-size: 0.85rem;
+}
+.format-guides a {
+  color: var(--ink-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--hairline);
+  text-underline-offset: 3px;
+}
+.format-guides a:hover { color: var(--accent); }
