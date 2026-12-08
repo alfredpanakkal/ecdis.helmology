@@ -17,14 +17,13 @@ The audit verifies that:
 - Titles and meta descriptions are present and unique.
 - JSON-LD blocks parse as valid JSON.
 - Internal links point to built files.
-- Robots, sitemap, format landing pages and guide pages are served by the Vite production preview.
 - Cloudflare is configured with `not_found_handling: "404-page"`.
 
 Wrangler's deployment dry-run is also part of CI.
 
 ## Lighthouse
 
-To run mobile and desktop Lighthouse audits locally, install a supported Chrome/Chromium browser and run:
+To run mobile and desktop Lighthouse audits locally, install a supported Chrome/Chromium browser. This command also starts the Vite production preview for the audit:
 
 ```sh
 npm run build
