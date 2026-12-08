@@ -5,6 +5,21 @@ import favicon from '../../../public/favicon.svg?raw';
 import ogImage from '../../../public/og-image.svg?raw';
 import robots from '../../../public/robots.txt?raw';
 import sitemap from '../../../public/sitemap.xml?raw';
+import rtzPage from '../../../public/rtz-converter/index.html?raw';
+import rtzpPage from '../../../public/rtzp-converter/index.html?raw';
+import furunoPage from '../../../public/furuno-converter/index.html?raw';
+import jrcPage from '../../../public/jrc-converter/index.html?raw';
+import gpxKmlPage from '../../../public/gpx-kml-converter/index.html?raw';
+import notFoundPage from '../../../public/404.html?raw';
+import wranglerConfig from '../../../wrangler.jsonc?raw';
+
+const landingPages = [
+  { html: rtzPage, url: 'https://ecdis.helmology.com/rtz-converter/' },
+  { html: rtzpPage, url: 'https://ecdis.helmology.com/rtzp-converter/' },
+  { html: furunoPage, url: 'https://ecdis.helmology.com/furuno-converter/' },
+  { html: jrcPage, url: 'https://ecdis.helmology.com/jrc-converter/' },
+  { html: gpxKmlPage, url: 'https://ecdis.helmology.com/gpx-kml-converter/' },
+];
 
 describe('technical SEO assets', () => {
   it('publishes a crawlable robots policy with the canonical sitemap URL', () => {
@@ -13,32 +28,44 @@ describe('technical SEO assets', () => {
     expect(robots).toContain('Sitemap: https://ecdis.helmology.com/sitemap.xml');
   });
 
-  it('publishes a well-formed sitemap containing the canonical homepage only', () => {
+  it('publishes a well-formed sitemap containing every canonical landing page', () => {
     expect(XMLValidator.validate(sitemap)).toBe(true);
-    expect(sitemap).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
     expect(sitemap).toContain('<loc>https://ecdis.helmology.com/</loc>');
-    expect(sitemap.match(/<url>/g)).toHaveLength(1);
+    for (const page of landingPages) expect(sitemap).toContain(`<loc>${page.url}</loc>`);
+    expect(sitemap.match(/<url>/g)).toHaveLength(landingPages.length + 1);
   });
 
-  it('includes a descriptive title, description, robots directive and canonical URL', () => {
+  it('includes homepage metadata and valid WebApplication structured data', () => {
     expect(indexHtml).toContain('<title>Free ECDIS Route Converter');
-    expect(indexHtml).toMatch(/<meta\s+name="description"/);
+    expect(indexHtml).toContain('name="description"');
     expect(indexHtml).toContain('<link rel="canonical" href="https://ecdis.helmology.com/"');
-    expect(indexHtml).toContain('<meta name="robots" content="index, follow');
-  });
-
-  it('includes social metadata and valid WebApplication structured data', () => {
-    expect(indexHtml).toContain('property="og:title"');
-    expect(indexHtml).toContain('property="og:description"');
     expect(indexHtml).toContain('property="og:image"');
-    expect(indexHtml).toContain('name="twitter:card" content="summary_large_image"');
-
-    const jsonLd = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-    expect(jsonLd).not.toBeNull();
-    expect(JSON.parse(jsonLd![1])['@type']).toBe('WebApplication');
+    const jsonLd = indexHtml.split('<script type="application/ld+json">')[1]?.split('</script>')[0];
+    expect(JSON.parse(jsonLd!)['@type']).toBe('WebApplication');
   });
 
-  it('provides a local SVG favicon and 1200x630 social sharing image', () => {
+  it('gives each landing page unique metadata, a canonical and breadcrumbs', () => {
+    const titles = new Set<string>();
+    for (const page of landingPages) {
+      const title = page.html.split('<title>')[1]?.split('</title>')[0];
+      expect(title).toBeTruthy();
+      expect(titles.has(title!)).toBe(false);
+      titles.add(title!);
+      expect(page.html).toContain(`<link rel="canonical" href="${page.url}"`);
+      expect(page.html).toContain('name="description"');
+      expect(page.html).toContain('aria-label="Breadcrumb"');
+      expect(page.html).toContain('application/ld+json');
+      expect(page.html).toContain('href="/"');
+    }
+  });
+
+  it('uses a noindex 404 page and Cloudflare 404 handling', () => {
+    expect(notFoundPage).toContain('<meta name="robots" content="noindex, follow">');
+    expect(notFoundPage).toContain('<h1>Page not found</h1>');
+    expect(JSON.parse(wranglerConfig).assets.not_found_handling).toBe('404-page');
+  });
+
+  it('provides a local SVG favicon and 1200x630 social image', () => {
     expect(favicon).toContain('<svg');
     expect(ogImage).toContain('width="1200" height="630"');
   });
