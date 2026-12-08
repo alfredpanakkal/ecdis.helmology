@@ -112,7 +112,8 @@ async function waitForServer(child, url, getOutput) {
   throw new Error('Wrangler preview did not become ready within 30 seconds');
 }
 
-// Use the newest compatibility date supported by Wrangler's bundled local workerd; production keeps wrangler.jsonc's configured date.\nasync function verifyCloudflareRouting() {
+// Use the newest compatibility date supported by Wrangler's bundled local workerd; production keeps wrangler.jsonc's configured date.
+async function verifyCloudflareRouting() {
   const child = spawn('npx', ['wrangler', 'dev', '--ip', '127.0.0.1', '--port', '8791', '--compatibility-date', '2026-09-25', '--log-level', 'info'], {
     cwd: root,
     stdio: ['ignore', 'pipe', 'pipe'],
