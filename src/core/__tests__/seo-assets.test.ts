@@ -83,7 +83,7 @@ describe('technical SEO assets', () => {
 
   it('uses a noindex 404 page and Cloudflare 404 handling', () => {
     expect(notFoundPage).toContain('<meta name="robots" content="noindex, follow">');
-    expect(notFoundPage).toContain('<h1>Page not found</h1>');
+    expect(notFoundPage).toContain('<h1>This waypoint doesn\'t exist.</h1>');
     expect(JSON.parse(wranglerConfig).assets.not_found_handling).toBe('404-page');
   });
 
