@@ -80,7 +80,7 @@ async function verifyBuiltAssets() {
 
   const notFound = await readDist('404.html');
   assert(notFound.includes('name="robots" content="noindex, follow"'), '404 page must be noindex');
-  assert(notFound.includes('<h1>Page not found</h1>'), '404 page content is missing');
+  assert(notFound.includes('<h1>This waypoint doesn\'t exist.</h1>'), 'branded 404 page content is missing');
 
   for (const asset of ['favicon.svg', 'og-image.svg', 'seo-pages.css']) {
     assert(await exists(resolve(dist, asset)), `Missing built public asset: ${asset}`);
